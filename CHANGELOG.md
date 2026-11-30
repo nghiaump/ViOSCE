@@ -2,6 +2,7 @@
 
 ## 0.12.2-preview — 2026-11-30
 - Author shown in one form — Dai-Nghia Nguyen, University of Science, Vietnam National University Ho Chi Minh City, ORCID 0009-0001-8575-5634 — in `LICENSE`, the card, the access conditions, the kit notice and the citation metadata. Data files, simulator, scorer and leaderboard numbers unchanged from 0.12.0-preview.
+- Card (updated 2026-11-30, data unchanged): authorship section expanded (scope of the work, CRediT contributions, what the copyright covers, credit line and moral rights, evidence of authorship); link to the gated GRACE reference.
 - Authorship manifest (SHA-256 of every data, profile — including the held-out splits —, code and authoring-record file of this release, independently timestamped): `297733209bea6e4992e1c8be595fe1e828b0ecbc23d95c289b2b3af22fbff9d1`.
 
 ## 0.12.1-preview — 2026-11-30

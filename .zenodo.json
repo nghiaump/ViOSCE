@@ -2,12 +2,20 @@
  "title": "ViOSCE: Vietnamese Outpatient Simulated Clinical Encounters — evaluation kit, official scorer and leaderboard",
  "upload_type": "software",
  "version": "0.12.2-preview",
- "description": "<p>Evaluation kit, official scorer and leaderboard of ViOSCE, a benchmark for interactive history-taking and diagnosis in Vietnamese: a doctor agent interviews a simulated adult patient (at most 50 questions) and ranks at most 30 diseases from a fixed catalog. The data (catalog, question bank, simulated patient profiles) is on the Hugging Face Hub: https://huggingface.co/datasets/nghiaump/ViOSCE.</p><p>ViOSCE is the author's work. The author designed and verified the disease and symptom catalogs; designed the question bank, the patient-profile schema, the writing rubrics, the acceptance criteria, the case mix, the interview protocol and the scoring rules; supplied the source material; reviewed samples; and validated the results against those criteria. Language models were used as tools to carry out the author's specification (writing to the rubric, and checking against the criteria); they did not decide what ViOSCE contains.</p>",
+ "description": "<p>Evaluation kit, official scorer and leaderboard of ViOSCE, a benchmark for interactive history-taking and diagnosis in Vietnamese: a doctor agent interviews a simulated adult patient (at most 50 questions) and ranks at most 30 diseases from a fixed catalog. The data (catalog, question bank, simulated patient profiles) is on the Hugging Face Hub: https://huggingface.co/datasets/nghiaump/ViOSCE.</p><p>ViOSCE is an original work by Dai-Nghia Nguyen, who conceived and created it and holds its copyright. The author's work covers ViOSCE as a whole, including the selection, coordination and arrangement of its content, and each of its parts: the disease and symptom catalogs, the question bank, the patient-profile schema and the simulated patient profiles, the writing rubrics and acceptance criteria, the case mix and data splits, the interview protocol and the patient-simulator resources, the scoring rules, the evaluation kit and the documentation. The author designed each part, verified the catalogs, supplied the source material, defined the review procedure, reviewed samples and validated the results against the acceptance criteria. Language models were used as tools under the author's direction, to write profile text to the author's specification and to check it against the author's criteria. They are not authors or contributors of ViOSCE, and they did not decide what ViOSCE contains. The author takes full responsibility for its content.</p>",
  "creators": [
   {
    "name": "Nguyen, Dai-Nghia",
    "affiliation": "University of Science, Vietnam National University Ho Chi Minh City",
    "orcid": "0009-0001-8575-5634"
+  }
+ ],
+ "contributors": [
+  {
+   "name": "Nguyen, Dai-Nghia",
+   "affiliation": "University of Science, Vietnam National University Ho Chi Minh City",
+   "orcid": "0009-0001-8575-5634",
+   "type": "RightsHolder"
   }
  ],
  "license": "apache-2.0",
