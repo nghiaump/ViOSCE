@@ -1,22 +1,22 @@
 """Three separate versions (dataset · patient simulator · kit). Changing a patient prompt, the routing code, the simulator data tables or the patient
 model is a new SIMULATOR_VERSION; results obtained with different simulator versions are not comparable."""
 
-KIT_VERSION = "0.11.1"
+KIT_VERSION = "1.0.0"
 SIMULATOR_VERSION = "r10L-2"
-DATASET_VERSION = "0.11.1-preview"                     # the dataset release that carries this kit; profile pins = snapshot 0.11.0-preview
+DATASET_VERSION = "1.0.0"                             # the dataset release that carries this kit; pins = snapshot 1.0.0 (physician-validated catalog + question bank)
 DATASET_REPO = "nghiaump/ViOSCE"
 
 # sha256 of the dataset files the kit reads (from the dataset's SHA256SUMS). A mismatch is reported by `viosce check`; runs on a different
 # snapshot are marked "custom". The seven files read since 0.9.7 are byte-identical in 0.9.10; the two symptom tables are read by the experimental
 # patient guard (`--guard v3`) to tell symptom names from disease names.
 DATASET_FILES = {
-    "profiles/dev.jsonl": "c6385190a10746c9c95809bbe823df072a23c5104feda33933027f6f94ddf62b",
+    "profiles/dev.jsonl": "c957cfcd946a667cea0d8c7b98751780e6394da56dfa97315e7a861c4d20c937",
     "profiles/dev_metadata.jsonl": "d9ed56f50827b279a3cb7eab1bcbbdc74984d697894f74cc02aa351b78924c7c",
-    "data/diseases.jsonl": "4e05767ff3989dfebf26520ff38d6d2416d3a31d329996bd6293795b670296d6",
+    "data/diseases.jsonl": "9eadcf51147fe0a1a0b31c3a170f4ddbe28a55ab62567d80029a747999c8dcbe",
     "data/disease_names.jsonl": "e688efb9c74419ab080725cd985706bc8cf2eff9434999515033a7edeea14dfc",
-    "data/question_sets.jsonl": "baf01256d1bc19ea77dea91232124c13ebe15f9c195fd6bc5c5dd4b0446ca85d",
-    "data/questions.jsonl": "6895f210230e3dc61ceb6c4d4ebbed4d3f9918b88a2aa14a5e0e96f5adea4184",
-    "data/symptoms.jsonl": "29829fd47c9f9aa2860a72a9a93b9d39b17ce2ca2e0cb88848ea3b854dc76c33",
+    "data/question_sets.jsonl": "29bc2ea599722f967a1317964df13e9d3719064c99c77a7d8d48d091a083a928",
+    "data/questions.jsonl": "64fbde77b7dce6c6feea3d45b44a6d64bdaa3e7f41c294fa374ce948eea5296d",
+    "data/symptoms.jsonl": "c487f8cc387e60a356450aaac61b5d645ae123f8a0fc39d98be9a628aabe3899",
     "data/symptom_names.jsonl": "1b03981ea560f943d90dc3f7cde11acd64ac4b2a47a9438af2dff0d95a8e8889",
     "evaluate.py": "64c6745fb4d9453ece7db4356c10a6c313c53c8047244366bb08c457b5bdc025",
 }

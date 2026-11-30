@@ -5,7 +5,7 @@
 ViOSCE is a benchmark for interactive history-taking and diagnosis in Vietnamese. A doctor agent receives only the patient's opening statement,
 interviews a simulated adult patient (at most 50 questions, one question per turn) and then submits a ranked list of at most 30 diseases from a fixed
 catalog of 2,033 diseases. The primary metric is strict MRR@30; Recall@10 is reported next to it. The patients are simulated from written
-standardized-patient profiles; they are not real patient records.
+standardized-patient profiles; they are not real patient records. The disease and symptom catalogs and the question bank were validated by qualified physicians. The simulated patient profiles are being sent for physician review.
 
 This repository holds the code and the published results. The data is on the Hugging Face Hub.
 
@@ -41,8 +41,8 @@ viosce compare runs/my-llm               # paired difference to every leaderboar
 ```
 `evaluate.py` can also be run directly on a predictions file: `python evaluate.py --predictions predictions.jsonl --data <dataset snapshot>`.
 
-## Leaderboard (preview)
-*preview — maintainers' runs on the pre-review resources (catalog / question bank 1.1.0); official v1.0 numbers will come from the physician-reviewed release.*
+## Leaderboard
+*maintainers' runs on the resources released as 0.12 (before the physician validation); the validation changed no disease or symptom id, so the credit sets and these scores are unchanged, and the question-bank changes listed in the changelog (1.0.0) take effect in new runs.*
 
 <p align="center"><img src="https://huggingface.co/datasets/nghiaump/ViOSCE-assets/resolve/main/0.12.0/leaderboard.png" alt="Strict MRR@30 with 95% confidence intervals for every agent on test_seen and test_unseen" width="880"></p>
 
@@ -62,7 +62,7 @@ Measurement conditions: the profiles were written from the same catalog and ques
 answers free-form questions less reliably than questions phrased like the question bank. The Bank doctor (the same LLM choosing bank questions without
 GRACE's reasoning) is the control for that advantage. GRACE's learned encoders and dev traces are released, gated, as the
 [GRACE reference](https://huggingface.co/nghiaump/GRACE-reference): rebuild them from public files and check the GRACE dev number with its `verify.py`. Agent descriptions, the pre-registered fallback sensitivity analysis and the known simulator
-limitations are in the [dataset card](https://huggingface.co/datasets/nghiaump/ViOSCE#leaderboard-preview).
+limitations are in the [dataset card](https://huggingface.co/datasets/nghiaump/ViOSCE#leaderboard).
 
 ## Submitting results
 * **`dev` and ViOSCE-Lite** (development results): run with the official patient, then
@@ -82,7 +82,7 @@ limitations are in the [dataset card](https://huggingface.co/datasets/nghiaump/V
   title  = {ViOSCE: Vietnamese Outpatient Simulated Clinical Encounters, a Benchmark for Interactive History-Taking and Diagnosis},
   author = {Nguyen, Dai-Nghia},
   year   = {2026},
-  note   = {Version 0.12.2-preview},
+  note   = {Version 1.0.0},
   doi    = {10.5281/zenodo.24672205},
   url    = {https://huggingface.co/datasets/nghiaump/ViOSCE}
 }
