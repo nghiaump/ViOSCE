@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.2-preview — 2026-11-30
+- Author shown in one form — Dai-Nghia Nguyen, University of Science, Vietnam National University Ho Chi Minh City, ORCID 0009-0001-8575-5634 — in `LICENSE`, the card, the access conditions, the kit notice and the citation metadata. Data files, simulator, scorer and leaderboard numbers unchanged from 0.12.0-preview.
+- Authorship manifest (SHA-256 of every data, profile — including the held-out splits —, code and authoring-record file of this release, independently timestamped): `297733209bea6e4992e1c8be595fe1e828b0ecbc23d95c289b2b3af22fbff9d1`.
+
 ## 0.12.1-preview — 2026-11-30
 - Code, scorer and leaderboard (no patient profiles) also published on GitHub (https://github.com/nghiaump/ViOSCE), archived on Zenodo (DOI [10.5281/zenodo.24672205](https://doi.org/10.5281/zenodo.24672205)). Data files, simulator, scorer and leaderboard numbers unchanged from 0.12.0-preview.
 - Card: the test-split evaluation paragraph points to the kit; the release notes use the name ViOSCE only; copyright notice added to `LICENSE`, the card and the access conditions; the construction section states the author's design of the profiles (schema, rubric, acceptance criteria, case mix).

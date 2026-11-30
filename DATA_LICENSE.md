@@ -1,6 +1,6 @@
 # Data licence
 
-Copyright (c) 2026 Dai-Nghia Nguyen (Nguyễn Đại Nghĩa).
+Copyright (c) 2026 Dai-Nghia Nguyen.
 
 The code in this repository (`kit/`, `evaluate.py`) is licensed under Apache-2.0 (`LICENSE`).
 
