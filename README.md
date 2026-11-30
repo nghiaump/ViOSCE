@@ -60,7 +60,8 @@ viosce compare runs/my-llm               # paired difference to every leaderboar
 
 Measurement conditions: the profiles were written from the same catalog and question bank that GRACE and the Bank doctor ask from, and the simulator
 answers free-form questions less reliably than questions phrased like the question bank. The Bank doctor (the same LLM choosing bank questions without
-GRACE's reasoning) is the control for that advantage. Agent descriptions, the pre-registered fallback sensitivity analysis and the known simulator
+GRACE's reasoning) is the control for that advantage. GRACE's learned encoders and dev traces are released, gated, as the
+[GRACE reference](https://huggingface.co/nghiaump/GRACE-reference): rebuild them from public files and check the GRACE dev number with its `verify.py`. Agent descriptions, the pre-registered fallback sensitivity analysis and the known simulator
 limitations are in the [dataset card](https://huggingface.co/datasets/nghiaump/ViOSCE#leaderboard-preview).
 
 ## Submitting results
