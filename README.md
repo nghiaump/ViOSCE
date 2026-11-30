@@ -95,7 +95,7 @@ Copyright (c) 2026 Dai-Nghia Nguyen. Code (`kit/`, `evaluate.py`): Apache-2.0 ([
 ## Authors and contact
 Dai-Nghia Nguyen — University of Science, Vietnam National University Ho Chi Minh City (VNU-HCM). ORCID [0009-0001-8575-5634](https://orcid.org/0009-0001-8575-5634) · Scopus Author ID [58778453100](https://www.scopus.com/authid/detail.uri?authorId=58778453100).
 
-**Authorship.** ViOSCE is the author's work. The author designed the disease and symptom catalogs, the question bank, the patient-profile schema, the writing rubrics, the acceptance criteria, the case mix, the interview protocol and the scoring rules, and verified the results against those criteria. Language models were used as tools to carry out the author's specification (writing to the rubric, and checking against the criteria); they did not decide what ViOSCE contains.
+**Authorship.** ViOSCE is the author's work. The author designed and verified the disease and symptom catalogs; designed the question bank, the patient-profile schema, the writing rubrics, the acceptance criteria, the case mix, the interview protocol and the scoring rules; supplied the source material; reviewed samples; and validated the results against those criteria. Language models were used as tools to carry out the author's specification (writing to the rubric, and checking against the criteria); they did not decide what ViOSCE contains.
 
 Questions and error reports: [Discussions](https://github.com/nghiaump/ViOSCE/discussions) or
 [issues](https://github.com/nghiaump/ViOSCE/issues).
