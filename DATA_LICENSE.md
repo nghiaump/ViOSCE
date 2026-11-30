@@ -1,5 +1,7 @@
 # Data licence
 
+Copyright (c) 2026 Dai-Nghia Nguyen (Nguyễn Đại Nghĩa).
+
 The code in this repository (`kit/`, `evaluate.py`) is licensed under Apache-2.0 (`LICENSE`).
 
 The ViOSCE data is not part of that licence. The dataset (https://huggingface.co/datasets/nghiaump/ViOSCE) — catalog, question bank, patient profiles, metadata — is released under

@@ -2,7 +2,8 @@
 
 ## 0.12.1-preview — 2026-11-30
 - Code, scorer and leaderboard (no patient profiles) also published on GitHub (https://github.com/nghiaump/ViOSCE). Data files, simulator, scorer and leaderboard numbers unchanged from 0.12.0-preview.
-- Card: the test-split evaluation paragraph points to the kit; the release notes use the name ViOSCE only.
+- Card: the test-split evaluation paragraph points to the kit; the release notes use the name ViOSCE only; copyright notice added to `LICENSE`, the card and the access conditions; the construction section states the author's design of the profiles (schema, rubric, acceptance criteria, case mix).
+- Authorship manifest (SHA-256 of every data, profile — including the held-out splits —, code and authoring-record file of this release, independently timestamped): `6d03ea0a5472b05ffba7ea4bc7deb606f405817c1bdd8292e25286e5f4577d89`.
 
 ## 0.12.0-preview — 2026-11-30
 - Leaderboard re-run on the expanded test splits (`test_seen` 362, `test_unseen` 198) and all 1,152 `dev` profiles: seven agents (GRACE, Strengthened free doctor, MediQ-style, AgentClinic-style, Bank doctor, Kit sample doctor, no-question floor), one pre-registered run, simulator r10L-2 for every agent. `test_seen` is the primary column. Earlier leaderboard numbers (0.9.x–0.11.x, simulator r10L-1, 150 / 276 test profiles) are superseded.

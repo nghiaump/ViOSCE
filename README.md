@@ -88,9 +88,13 @@ limitations are in the [dataset card](https://huggingface.co/datasets/nghiaump/V
 GitHub's "Cite this repository" button reads [`CITATION.cff`](CITATION.cff).
 
 ## License
-Code (`kit/`, `evaluate.py`): Apache-2.0 ([`LICENSE`](LICENSE)). Results files (`leaderboard/`) and the simulator resources in
+Copyright (c) 2026 Dai-Nghia Nguyen (Nguyễn Đại Nghĩa). Code (`kit/`, `evaluate.py`): Apache-2.0 ([`LICENSE`](LICENSE), [`NOTICE`](NOTICE)). Results files (`leaderboard/`) and the simulator resources in
 `kit/src/viosce/patient/data/`: CC BY 4.0 with a WHO ICD-11 exception, as the dataset ([`DATA_LICENSE.md`](DATA_LICENSE.md)).
 
 ## Authors and contact
-Dai-Nghia Nguyen (Nguyễn Đại Nghĩa) — Software Engineering Laboratory, University of Science, Vietnam National University Ho Chi Minh City (VNU-HCM). Questions and error reports: [Discussions](https://github.com/nghiaump/ViOSCE/discussions) or
+Dai-Nghia Nguyen (Nguyễn Đại Nghĩa) — Software Engineering Laboratory, University of Science, Vietnam National University Ho Chi Minh City (VNU-HCM).
+
+**Authorship.** ViOSCE is the author's work. The author designed the disease and symptom catalogs, the question bank, the patient-profile schema, the writing rubrics, the acceptance criteria, the case mix, the interview protocol and the scoring rules, and verified the results against those criteria. Language models were used as tools to carry out the author's specification (writing to the rubric, and checking against the criteria); they did not decide what ViOSCE contains.
+
+Questions and error reports: [Discussions](https://github.com/nghiaump/ViOSCE/discussions) or
 [issues](https://github.com/nghiaump/ViOSCE/issues).
