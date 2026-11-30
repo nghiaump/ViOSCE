@@ -8,6 +8,7 @@ authors:
 - family-names: Nguyen
   given-names: Dai-Nghia
   affiliation: Software Engineering Laboratory, University of Science, Vietnam National University Ho Chi Minh City
+  orcid: https://orcid.org/0009-0001-8575-5634
 license: Apache-2.0
 repository-code: https://github.com/nghiaump/ViOSCE
 url: https://huggingface.co/datasets/nghiaump/ViOSCE
@@ -26,6 +27,7 @@ preferred-citation:
   - family-names: Nguyen
     given-names: Dai-Nghia
     affiliation: Software Engineering Laboratory, University of Science, Vietnam National University Ho Chi Minh City
+    orcid: https://orcid.org/0009-0001-8575-5634
   year: 2026
   version: 0.12.1-preview
   url: https://huggingface.co/datasets/nghiaump/ViOSCE

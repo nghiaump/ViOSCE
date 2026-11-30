@@ -93,7 +93,7 @@ Copyright (c) 2026 Dai-Nghia Nguyen (Nguyễn Đại Nghĩa). Code (`kit/`, `eva
 `kit/src/viosce/patient/data/`: CC BY 4.0 with a WHO ICD-11 exception, as the dataset ([`DATA_LICENSE.md`](DATA_LICENSE.md)).
 
 ## Authors and contact
-Dai-Nghia Nguyen (Nguyễn Đại Nghĩa) — Software Engineering Laboratory, University of Science, Vietnam National University Ho Chi Minh City (VNU-HCM).
+Dai-Nghia Nguyen (Nguyễn Đại Nghĩa) — Software Engineering Laboratory, University of Science, Vietnam National University Ho Chi Minh City (VNU-HCM). ORCID [0009-0001-8575-5634](https://orcid.org/0009-0001-8575-5634).
 
 **Authorship.** ViOSCE is the author's work. The author designed the disease and symptom catalogs, the question bank, the patient-profile schema, the writing rubrics, the acceptance criteria, the case mix, the interview protocol and the scoring rules, and verified the results against those criteria. Language models were used as tools to carry out the author's specification (writing to the rubric, and checking against the criteria); they did not decide what ViOSCE contains.
 
