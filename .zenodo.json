@@ -1,0 +1,30 @@
+{
+ "title": "ViOSCE: Vietnamese Outpatient Simulated Clinical Encounters — evaluation kit, official scorer and leaderboard",
+ "upload_type": "software",
+ "version": "0.12.1-preview",
+ "description": "<p>Evaluation kit, official scorer and leaderboard of ViOSCE, a benchmark for interactive history-taking and diagnosis in Vietnamese: a doctor agent interviews a simulated adult patient (at most 50 questions) and ranks at most 30 diseases from a fixed catalog. The data (catalog, question bank, simulated patient profiles) is on the Hugging Face Hub: https://huggingface.co/datasets/nghiaump/ViOSCE.</p>",
+ "creators": [
+  {
+   "name": "Nguyen, Dai-Nghia",
+   "affiliation": "Software Engineering Laboratory, University of Science, Vietnam National University Ho Chi Minh City"
+  }
+ ],
+ "license": "apache-2.0",
+ "access_right": "open",
+ "keywords": [
+  "benchmark",
+  "history taking",
+  "clinical diagnosis",
+  "simulated patient",
+  "OSCE",
+  "Vietnamese",
+  "large language models"
+ ],
+ "related_identifiers": [
+  {
+   "identifier": "https://huggingface.co/datasets/nghiaump/ViOSCE",
+   "relation": "isSupplementTo",
+   "resource_type": "dataset"
+  }
+ ]
+}

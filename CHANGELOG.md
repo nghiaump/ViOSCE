@@ -1,0 +1,71 @@
+# Changelog
+
+## 0.12.1-preview — 2026-11-30
+- Code, scorer and leaderboard (no patient profiles) also published on GitHub (https://github.com/nghiaump/ViOSCE). Data files, simulator, scorer and leaderboard numbers unchanged from 0.12.0-preview.
+- Card: the test-split evaluation paragraph points to the kit; the release notes use the name ViOSCE only.
+
+## 0.12.0-preview — 2026-11-30
+- Leaderboard re-run on the expanded test splits (`test_seen` 362, `test_unseen` 198) and all 1,152 `dev` profiles: seven agents (GRACE, Strengthened free doctor, MediQ-style, AgentClinic-style, Bank doctor, Kit sample doctor, no-question floor), one pre-registered run, simulator r10L-2 for every agent. `test_seen` is the primary column. Earlier leaderboard numbers (0.9.x–0.11.x, simulator r10L-1, 150 / 276 test profiles) are superseded.
+- The kit sample doctor and the floor were run through the public kit (`kit/`, simulator r10L-2). Before that run the kit's simulator was checked against the maintainers' simulator on 80 replayed `dev` interviews (pre-registered; agreement of the patient's decisions within 0.01 of the maintainers' re-run agreement for both agent families).
+- `leaderboard/dev_per_case.jsonl` now covers every `dev` profile for the seven agents (MediQ-style: its 300-profile subset).
+- Kit: the maintainers' fidelity replay (`kit/src/viosce/fidelity.py`) can resume after an interruption; the patient simulator, scorer and interview protocol are unchanged (kit 0.11.1, simulator r10L-2).
+
+## 0.11.3-preview — 2026-11-27
+- New table `disease_relations` (`same_as` and `accept`): the reviewed relations behind the credit rule, so that `credit_strict` / `credit_lenient` can be recomputed from the released tables alone (checked for every `dev` profile).
+
+## 0.11.2-preview — 2026-11-27
+- Card: figures (task, splits by organ system, opening complaints, demographics, leaderboard with 95% CIs, recall@k, Lite vs dev), an animated excerpt of one `dev` interview, badges; the quality-control paragraph now states which reviewer passes each release used.
+
+## 0.11.1-preview — 2026-11-27
+- Per-profile scores of every leaderboard agent on the 628 `dev` profiles of 0.10 (`leaderboard/dev_per_case.jsonl`) and `viosce compare` (kit 0.11.1): paired comparison of your run with GRACE and the baselines, 95% CI by bootstrap over diseases.
+
+## 0.11.0-preview — 2026-11-27
+- `dev` expanded to 1,152 profiles / 362 diseases (was 628 / 295); every `dev` disease has a held-out `test_seen` patient (362 profiles); `test_unseen` 198 profiles. The 628 `dev` profiles of 0.10 are listed in `profiles/dev_v010_ids.txt` (the leaderboard's `dev` column).
+- ViOSCE-Lite: split `lite` (100 profiles) and `viosce run --subset lite`, with its pre-registered rank check.
+- Leaderboard: Lite column and three `dev` reference points (no-question floor, the kit's sample agent, LLM + question bank).
+
+## 0.10.1-preview — 2026-11-26
+- How to run both roles (patient + doctor) on ONE 24 GB GPU, with measured time and tokens (card + `kit/README.md` §2b).
+
+## 0.10.0-preview — 2026-11-26
+- Evaluation kit `kit/` (Apache-2.0): standalone patient simulator r10L-1, interview environment, sample agents, scorer, run directories with hash chains, submission validator; release checks on the card.
+- Experimental anti-cheat layer for the patient (`--guard v3`, off by default) with its measured results.
+
+## 0.9.10-preview — 2026-11-26
+- Simulator limitations extended: false "yes" for absent findings asked in non-bank wording; poor handling of Vietnamese without diacritics / heavy abbreviations (advice: write questions with diacritics).
+
+## 0.9.9-preview — 2026-11-26
+- Known simulator limitation stated on the card: free-form questions are understood less reliably than question-bank phrasing, which disadvantages free-form agents; a revised simulator is in preparation.
+
+## 0.9.8-preview — 2026-11-26
+- `test_seen` results added to the leaderboard (276 profiles; strict primary, lenient secondary); simulator-fallback sensitivity extended to `test_seen`.
+
+## 0.9.7-preview — 2026-11-26
+- **Name: ViOSCE (Vietnamese Outpatient Simulated Clinical Encounters).** Repository moved to `nghiaump/ViOSCE` (the old URL redirects). Repository history was squashed at the rename; earlier preview versions are listed below.
+- Scope statement corrected: all simulated patients are adults; the catalog keeps paediatric, neonatal and pregnancy-specific diseases as candidate diagnoses. Canary string prefix changed to `VIOSCE` (GUID unchanged). Data files otherwise unchanged.
+
+## 0.9.6-preview — 2026-11-26
+- Leaderboard: status line moved above the table; simulator-fallback sensitivity analysis added.
+
+## 0.9.5-preview — 2026-11-26
+- Preview leaderboard: GRACE, MediQ-style v2, FREE+ and AgentClinic-style on `test_unseen` and `dev` (strict primary, lenient secondary, macro over organ systems, mean questions); `leaderboard/leaderboard.json`. `test_seen` results follow.
+
+## 0.9.4-preview — 2026-11-25
+- `test_seen` finalised: 362 held-out profiles (one new patient for each of 362 `dev` diseases); per-system counts added to the coverage table. Released files unchanged.
+
+## 0.9.3-preview — 2026-11-25
+- Split and field names standardised: `public` ⇒ `dev`; held-out profiles are `test_unseen` (diseases absent from `dev`) and `test_seen` (new patients for `dev` diseases, in preparation); config `cases` ⇒ `case_metadata` with `gold_*`, `organ_system` (English slugs), `opening_complaint`, `age_band` (`18-39`, `40-64`, `65+`); slot severity values `mild` / `moderate` / `severe`.
+- Profiles' clinical content and knowledge tables unchanged.
+
+## 0.9.2-preview — 2026-11-25
+- Primary metric is now **strict** (gold, synonyms, merged and reviewed accepted ids); the previous rule (plus direct parent group) is reported as **lenient**. `cases` gains `credit_strict` / `credit_lenient`.
+- Macro average over organ systems added; one agent turn = one question, early stopping allowed.
+- `evaluate.py` (official scorer) and `simulator/PROMPTS.md` (patient-simulator procedure, model and verbatim prompts) released.
+- Column schema for every table; hidden-split description no longer states its disease composition; hidden-split submission terms.
+- Profiles and knowledge tables unchanged.
+
+## 0.9.1-preview — 2026-11-25
+- Public, gated (automatic approval after accepting the access conditions). Author and affiliation added to the card and citation. Data files unchanged from 0.9.0-preview.
+
+## 0.9.0-preview — 2026-11-25
+- First preview (private): knowledge tables, 1152 public profiles; 198 held-out profiles. Physician validation in progress.

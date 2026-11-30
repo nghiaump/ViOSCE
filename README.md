@@ -1,0 +1,96 @@
+# ViOSCE — Vietnamese Outpatient Simulated Clinical Encounters
+
+[![tests](https://github.com/nghiaump/ViOSCE/actions/workflows/tests.yml/badge.svg)](https://github.com/nghiaump/ViOSCE/actions/workflows/tests.yml) ![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-52514e) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC_BY_4.0-52514e) [![dataset: Hugging Face](https://img.shields.io/badge/dataset-Hugging_Face-2a78d6)](https://huggingface.co/datasets/nghiaump/ViOSCE)
+
+ViOSCE is a benchmark for interactive history-taking and diagnosis in Vietnamese. A doctor agent receives only the patient's opening statement,
+interviews a simulated adult patient (at most 50 questions, one question per turn) and then submits a ranked list of at most 30 diseases from a fixed
+catalog of 2,033 diseases. The primary metric is strict MRR@30; Recall@10 is reported next to it. The patients are simulated from written
+standardized-patient profiles; they are not real patient records.
+
+This repository holds the code and the published results. The data is on the Hugging Face Hub.
+
+| path | content |
+|---|---|
+| [`kit/`](kit/) | the `viosce` Python package: standalone patient simulator, interview environment, sample doctor agents, official scoring, submission checks ([`kit/README.md`](kit/README.md)) |
+| [`evaluate.py`](evaluate.py) | the official scorer (standard library only; identical to the dataset's `evaluate.py` and to `kit/src/viosce/_evaluate.py`) |
+| [`leaderboard/`](leaderboard/) | `leaderboard.json` (every published number) and `dev_per_case.jsonl` (per-case `dev` scores of every leaderboard agent, for paired comparisons) |
+| [`CHANGELOG.md`](CHANGELOG.md) | release notes, shared with the dataset |
+
+**Data:** [huggingface.co/datasets/nghiaump/ViOSCE](https://huggingface.co/datasets/nghiaump/ViOSCE) — catalog, question bank, 1,152 public `dev` profiles and the 100-profile ViOSCE-Lite subset
+(gated: access is approved automatically after you accept the access conditions). The held-out `test_seen` (362) and `test_unseen` (198) profiles are
+not released; they are run by the maintainers.
+
+## Quickstart
+```bash
+git clone https://github.com/nghiaump/ViOSCE.git && cd ViOSCE
+python -m venv .venv && . .venv/bin/activate
+pip install "./kit[hub]"                 # Python >= 3.10
+huggingface-cli login                    # after accepting the access conditions on the dataset page; the kit then downloads the data itself
+
+# smoke test: no GPU, scripted offline patient, random doctor (the run is labelled custom)
+viosce run --doctor random --patient-offline scripted --out runs/smoke --limit 2 && viosce score runs/smoke
+```
+Official runs need the official patient simulator (Gemma 4 26B-A4B-it, AWQ 4-bit, `cyankiwi/gemma-4-26B-A4B-it-AWQ-4bit`, on vLLM; one 24 GB GPU is enough) — see
+[`kit/README.md`](kit/README.md) §2. Then:
+```bash
+viosce check --patient-base-url http://127.0.0.1:8000/v1 --patient-model viosce-patient
+viosce run --doctor llm --doctor-base-url <your endpoint> --doctor-model <your model> \
+  --patient-base-url http://127.0.0.1:8000/v1 --patient-model viosce-patient --subset lite --out runs/my-llm
+viosce score runs/my-llm
+viosce compare runs/my-llm               # paired difference to every leaderboard agent on the same dev profiles, 95% CI over diseases
+```
+`evaluate.py` can also be run directly on a predictions file: `python evaluate.py --predictions predictions.jsonl --data <dataset snapshot>`.
+
+## Leaderboard (preview)
+*preview — maintainers' runs on the pre-review resources (catalog / question bank 1.1.0); official v1.0 numbers will come from the physician-reviewed release.*
+
+<p align="center"><img src="https://huggingface.co/datasets/nghiaump/ViOSCE-assets/resolve/main/0.12.0/leaderboard.png" alt="Strict MRR@30 with 95% confidence intervals for every agent on test_seen and test_unseen" width="880"></p>
+
+| agent | `test_seen` strict MRR@30 [95% CI] | `test_seen` R@10 (%) | `test_unseen` strict MRR@30 [95% CI] | `test_unseen` R@10 (%) | `test_seen` macro-system MRR@30 | `test_seen` lenient MRR@30 | `dev` strict MRR@30 (development) | ViOSCE-Lite strict MRR@30 | mean questions | patient fallback (% of turns) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| GRACE | **0.460** [0.420, 0.499] | 79.0 | **0.428** [0.363, 0.495] | 78.5 | 0.477 | 0.509 | 0.449 | 0.425 | 50.0 | 2.5 |
+| Kit sample doctor | **0.271** [0.231, 0.312] | 42.0 | **0.261** [0.192, 0.336] | 35.9 | 0.271 | 0.345 | 0.284 | 0.291 | 46.0 | 6.1 |
+| MediQ-style | **0.240** [0.202, 0.278] | 38.1 | **0.218** [0.150, 0.292] | 31.3 | 0.245 | 0.302 | 0.176 (n = 300) | — | 40.6 | 7.0 |
+| Strengthened free doctor | **0.221** [0.184, 0.258] | 36.5 | **0.229** [0.161, 0.300] | 32.3 | 0.229 | 0.294 | 0.232 | 0.195 | 49.2 | 7.6 |
+| Bank doctor (LLM + question bank) | **0.218** [0.182, 0.255] | 35.4 | **0.199** [0.135, 0.269] | 31.8 | 0.227 | 0.301 | 0.200 | 0.201 | 41.7 | 2.9 |
+| AgentClinic-style | **0.179** [0.145, 0.214] | 28.4 | **0.217** [0.145, 0.295] | 28.8 | 0.193 | 0.253 | 0.214 | 0.206 | 41.8 | 12.0 |
+| No questions (floor) | **0.106** [0.079, 0.134] | 19.9 | **0.059** [0.029, 0.097] | 12.1 | 0.112 | 0.134 | 0.089 | 0.053 | 0.0 | — |
+
+`test_seen` n = 362; `test_unseen` n = 198; `dev` n = 1152. Ranked by `test_seen` strict MRR@30 (primary). 95% CI: bootstrap over diseases. Run: bench-l4 opening 1 of 2 (pre-registered control block), scorer d505b84563afb174; simulator Gemma 4 26B-A4B-it, AWQ 4-bit, simulator r10L-2. All agents were run on the same profiles with the same simulator, budget (50 questions) and LLM. MediQ-style was run on a pre-registered hash-stratified subset of `dev` (its `dev` cell is the mean over that subset); every other agent covers every profile, and a profile without a final list scores 0. Mean questions and patient fallback are over all interviews of the run (fallback for the kit sample doctor: test splits). `dev` and ViOSCE-Lite are development numbers; the leaderboard is the test columns.
+
+Measurement conditions: the profiles were written from the same catalog and question bank that GRACE and the Bank doctor ask from, and the simulator
+answers free-form questions less reliably than questions phrased like the question bank. The Bank doctor (the same LLM choosing bank questions without
+GRACE's reasoning) is the control for that advantage. Agent descriptions, the pre-registered fallback sensitivity analysis and the known simulator
+limitations are in the [dataset card](https://huggingface.co/datasets/nghiaump/ViOSCE#leaderboard-preview).
+
+## Submitting results
+* **`dev` and ViOSCE-Lite** (development results): run with the official patient, then
+  ```bash
+  viosce submit prepare runs/my-llm --out submission/ --agent-name "My agent" --agent-model my-llm
+  viosce submit validate submission/
+  ```
+  and open a pull request that adds the `submission/` folder as `submissions/<agent-name>/`. The maintainers re-run `viosce submit validate` and add the
+  row to `leaderboard/` as a development result.
+* **Held-out test splits:** open a thread in [Discussions](https://github.com/nghiaump/ViOSCE/discussions) with either a container image or repository that runs the agent against an
+  OpenAI-compatible patient endpoint, or an OpenAI-compatible endpoint for your agent. The maintainers run the patient simulator on their own hardware;
+  only aggregate scores are returned, at most 3 runs per team per month, and every submitted run is listed.
+
+## Citation
+```bibtex
+@misc{viosce2026,
+  title  = {ViOSCE: Vietnamese Outpatient Simulated Clinical Encounters, a Benchmark for Interactive History-Taking and Diagnosis},
+  author = {Nguyen, Dai-Nghia},
+  year   = {2026},
+  note   = {Version 0.12.1-preview},
+  url    = {https://huggingface.co/datasets/nghiaump/ViOSCE}
+}
+```
+GitHub's "Cite this repository" button reads [`CITATION.cff`](CITATION.cff).
+
+## License
+Code (`kit/`, `evaluate.py`): Apache-2.0 ([`LICENSE`](LICENSE)). Results files (`leaderboard/`) and the simulator resources in
+`kit/src/viosce/patient/data/`: CC BY 4.0 with a WHO ICD-11 exception, as the dataset ([`DATA_LICENSE.md`](DATA_LICENSE.md)).
+
+## Authors and contact
+Dai-Nghia Nguyen (Nguyễn Đại Nghĩa) — Software Engineering Laboratory, University of Science, Vietnam National University Ho Chi Minh City (VNU-HCM). Questions and error reports: [Discussions](https://github.com/nghiaump/ViOSCE/discussions) or
+[issues](https://github.com/nghiaump/ViOSCE/issues).

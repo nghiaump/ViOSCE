@@ -1,0 +1,10 @@
+{
+ "simulator_version": "r10L-1",
+ "model_repo": "cyankiwi/gemma-4-26B-A4B-it-AWQ-4bit",
+ "model_revision": "5c5db8a7",
+ "model_desc": "Gemma 4 26B-A4B-it, AWQ 4-bit",
+ "server": "vLLM 0.19.1",
+ "serve": "vllm serve cyankiwi/gemma-4-26B-A4B-it-AWQ-4bit --revision 5c5db8a7 --served-model-name viosce-patient --max-model-len 8192 --language-model-only --gpu-memory-utilization 0.90",
+ "request": {"temperature": 0.0, "seed": null, "generation_max_tokens": 160, "choice_max_tokens": 8, "choice_decoding": "structured_outputs.choice"},
+ "simulator_variant": "default"
+}
