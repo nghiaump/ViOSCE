@@ -1,6 +1,6 @@
 # ViOSCE — Vietnamese Outpatient Simulated Clinical Encounters
 
-[![tests](https://github.com/nghiaump/ViOSCE/actions/workflows/tests.yml/badge.svg)](https://github.com/nghiaump/ViOSCE/actions/workflows/tests.yml) ![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-52514e) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC_BY_4.0-52514e) [![dataset: Hugging Face](https://img.shields.io/badge/dataset-Hugging_Face-2a78d6)](https://huggingface.co/datasets/nghiaump/ViOSCE)
+[![tests](https://github.com/nghiaump/ViOSCE/actions/workflows/tests.yml/badge.svg)](https://github.com/nghiaump/ViOSCE/actions/workflows/tests.yml) ![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-52514e) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC_BY_4.0-52514e) [![dataset: Hugging Face](https://img.shields.io/badge/dataset-Hugging_Face-2a78d6)](https://huggingface.co/datasets/nghiaump/ViOSCE) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24672205.svg)](https://doi.org/10.5281/zenodo.24672205)
 
 ViOSCE is a benchmark for interactive history-taking and diagnosis in Vietnamese. A doctor agent receives only the patient's opening statement,
 interviews a simulated adult patient (at most 50 questions, one question per turn) and then submits a ranked list of at most 30 diseases from a fixed
@@ -82,6 +82,7 @@ limitations are in the [dataset card](https://huggingface.co/datasets/nghiaump/V
   author = {Nguyen, Dai-Nghia},
   year   = {2026},
   note   = {Version 0.12.1-preview},
+  doi    = {10.5281/zenodo.24672205},
   url    = {https://huggingface.co/datasets/nghiaump/ViOSCE}
 }
 ```
