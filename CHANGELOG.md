@@ -6,6 +6,7 @@
 - New columns: `question_sets.entry_question_id` (the question to ask first) and `questions.delegates_by_value` (site value ⇒ site-specific symptom set); `review_status` is filled for catalog and question-bank rows.
 - Profiles: answer keys of 395 profiles (public and held-out) re-pointed to the merged questions; no profile text changed. Kit pins updated to this release; simulator unchanged (r10L-2).
 - Authorship manifest (SHA-256 of every data, profile — including the held-out splits —, code and authoring-record file of this release, independently timestamped): `67e1fa2d974845381804d017d1d9bb1f6b49221fe6b34c16ac7edfcd2b107d8d`.
+- Card (updated 2026-12-01, data unchanged): an at-a-glance table, a compact results table and new figures (task overview, results, data); long sections folded. Data, profiles, kit, scorer and leaderboard files are byte-identical to 1.0.0.
 
 ## 0.12.2-preview — 2026-11-30
 - Author shown in one form — Dai-Nghia Nguyen, University of Science, Vietnam National University Ho Chi Minh City, ORCID 0009-0001-8575-5634 — in `LICENSE`, the card, the access conditions, the kit notice and the citation metadata. Data files, simulator, scorer and leaderboard numbers unchanged from 0.12.0-preview.
