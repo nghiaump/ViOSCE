@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0 — 2026-12-02
+- Data, profiles (public and held-out), scorer, simulator (r10L-2) and leaderboard numbers are identical to 1.0.0 through 1.2.1.
+- [ViOSCE Playground](https://huggingface.co/spaces/nghiaump/ViOSCE-playground), play mode: after you submit, the result shows GRACE's reference result on the same patient — the strict and lenient rank of the gold diagnosis in each of GRACE's two decision rounds, its top 10 next to yours, and, on request, the whole interview GRACE held and the record it accumulated (positive and negative findings, symptom features by axis, other answers). These come from the published `dev` traces in [GRACE reference](https://huggingface.co/nghiaump/GRACE-reference) 0.12.0, the same run as the GRACE leaderboard row (strict RR@30 rebuilt from the traces matches `leaderboard/dev_per_case.jsonl` on all 1,152 profiles). The result also adds score tiles and rank bars for you and every leaderboard agent.
+- Play mode interface: avatars, a question meter, a thinking indicator while the patient answers, generic starter questions for the first turns, a numbered diagnosis list; dark mode and reduced-motion settings are respected.
+- Kit 1.3.0: version numbers only; pins, simulator and scorer unchanged.
+- Authorship manifest (SHA-256 of every data, profile — including the held-out splits —, code and authoring-record file of this release, independently timestamped): `1c1a4f2c833cd9b1b2a6c5d58a8ca3d0a1557615b0ccacd5bc3b9055e8bf1a48`.
+
 ## 1.2.1 — 2026-12-02
 - Data, profiles (public and held-out), scorer, simulator (r10L-2) and leaderboard numbers are identical to 1.0.0, 1.1.0 and 1.2.0.
 - Fix, [ViOSCE Playground](https://huggingface.co/spaces/nghiaump/ViOSCE-playground): with the Space sign-in, entering play mode (since 1.2.0) and creating a patient API key (since 1.1.0) failed for every account; play mode reported an expired session. The patient API refused Hugging Face sign-in tokens longer than 512 characters, and the tokens issued by the Space sign-in are longer. Keys already issued were not affected. The length check now only guards the request size (the token itself is verified with Hugging Face), and the play page shows the real sign-in error instead of "session expired".
