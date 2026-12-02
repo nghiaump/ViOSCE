@@ -45,6 +45,18 @@ viosce compare runs/my-llm               # paired difference to every leaderboar
 ```
 `evaluate.py` can also be run directly on a predictions file: `python evaluate.py --predictions predictions.jsonl --data <dataset snapshot>`.
 
+## ViOSCE Playground: no GPU needed
+The maintainers host the official patient model. Sign in on the [ViOSCE Playground](https://huggingface.co/spaces/nghiaump/ViOSCE-playground) Space with the Hugging Face account that has access to
+the dataset, create a free patient API key, and run with `--patient-hosted`; such runs are official:
+```bash
+export VIOSCE_PATIENT_API_KEY=vsk_...
+viosce check --patient-hosted
+viosce run --doctor llm --doctor-base-url <your endpoint> --doctor-model <your model> --patient-hosted --subset lite --out runs/my-llm
+```
+Only the patient's model calls leave your machine; your doctor runs wherever you choose. Each key has a daily budget (ViOSCE-Lite fits in one day), the
+endpoint accepts only the kit's patient prompts, and request contents are not stored: see the
+[Playground section of the dataset card](https://huggingface.co/datasets/nghiaump/ViOSCE#viosce-playground-run-without-a-gpu).
+
 ## Leaderboard
 *maintainers' runs on the resources released as 0.12 (before the physician validation); the validation changed no disease or symptom id, so the credit sets and these scores are unchanged, and the question-bank changes listed in the changelog (1.0.0) take effect in new runs.*
 
