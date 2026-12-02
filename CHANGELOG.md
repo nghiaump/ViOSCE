@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 — 2026-12-02
+- Data, profiles (public and held-out), scorer, simulator (r10L-2) and leaderboard numbers are identical to 1.0.0; this release changes the kit and the documentation.
+- Hosted official patient: the [ViOSCE Playground](https://huggingface.co/spaces/nghiaump/ViOSCE-playground) Space issues a free patient API key to accounts with access to this dataset; `viosce run --patient-hosted` uses it, and such runs are official. No GPU is needed when the doctor is a hosted LLM.
+- Kit 1.1.0: finds a snapshot in the working directory (or `./ViOSCE`) as well as `$VIOSCE_DATA`; the patient's API key is never taken from `OPENAI_API_KEY`; new doctor options for hosted APIs (`--doctor-no-seed`, `--doctor-token-param max_completion_tokens`, `--doctor-ask-tokens`, `--doctor-decide-tokens`); `viosce score` explains its intention-to-treat denominator; `configs/patient_official.json` names simulator r10L-2.
+- Documentation: downloads with `hf auth login` / `hf download` (the `huggingface-cli` command is gone from current `huggingface_hub`); one `vllm serve` command everywhere; ViOSCE-Lite is about 1/11 of a `dev` run; run times, `dev_per_case.jsonl` coverage and simulator-fidelity numbers updated to the current release; how the kit decides that a run is official; how the Kit sample doctor maps its diagnoses (at most 10, no LLM) versus the free-form baselines (constrained ranking, top 30); the leaderboard uses the unguarded track; comparability with the leaderboard run on the 0.12 resources; doctor-model and token-cost notes for hosted LLMs; a glossary of the leaderboard terms; which DOI to cite.
+- Authorship manifest (SHA-256 of every data, profile — including the held-out splits —, code and authoring-record file of this release, independently timestamped): `a271d80b66e26efb10c7a502890fcad0d7002d03d864a945b62a55df5e9cff36`.
+
 ## 1.0.0 — 2026-11-30
 - The disease and symptom catalogs and the question bank were validated by qualified physicians. The simulated patient profiles are being sent for physician review.
 - Question bank after the review (7 questions merged into broader questions, 1 removed, 4 reworded, 1 given a precondition with a new history question; the Bleeding and Pus discharge sets now start from the site question and continue with the site-specific set where one exists). The disease catalog and the symptom catalog keep every id, so the scoring rules, credit sets and leaderboard numbers are unchanged.

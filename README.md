@@ -7,7 +7,7 @@ interviews a simulated adult patient (at most 50 questions, one question per tur
 catalog of 2,033 diseases. The primary metric is strict MRR@30; Recall@10 is reported next to it. The patients are simulated from written
 standardized-patient profiles; they are not real patient records. The disease and symptom catalogs and the question bank were validated by qualified physicians. The simulated patient profiles are being sent for physician review.
 
-<p align="center"><img src="https://huggingface.co/datasets/nghiaump/ViOSCE-assets/resolve/main/1.0.0/fig1_overview.png" alt="ViOSCE at a glance: the task shown with the opening of a real dev interview, what the release contains, and strict MRR@30 of every agent on test_seen" width="880"></p>
+<p align="center"><img src="https://huggingface.co/datasets/nghiaump/ViOSCE-assets/resolve/main/1.1.0/fig1_overview.png" alt="ViOSCE at a glance: the task shown with the opening of a real dev interview, what the release contains, and strict MRR@30 of every agent on test_seen" width="880"></p>
 <p align="center"><sub><b>Figure 1.</b> The task, shown with a real <code>dev</code> interview (English gloss in grey); what the release contains; strict MRR@30 on the held-out <code>test_seen</code> patients, 95% CI († asks from the ViOSCE question bank).</sub></p>
 
 This repository holds the code and the published results. The data is on the Hugging Face Hub.
@@ -28,13 +28,14 @@ not released; they are run by the maintainers.
 git clone https://github.com/nghiaump/ViOSCE.git && cd ViOSCE
 python -m venv .venv && . .venv/bin/activate
 pip install "./kit[hub]"                 # Python >= 3.10
-huggingface-cli login                    # after accepting the access conditions on the dataset page; the kit then downloads the data itself
+hf auth login                            # after accepting the access conditions on the dataset page; the kit then downloads the data itself
 
-# smoke test: no GPU, scripted offline patient, random doctor (the run is labelled custom)
+# smoke test: no GPU, scripted offline patient, random doctor (the run is labelled custom; it reads the gated dev profiles)
 viosce run --doctor random --patient-offline scripted --out runs/smoke --limit 2 && viosce score runs/smoke
 ```
 Official runs need the official patient simulator (Gemma 4 26B-A4B-it, AWQ 4-bit, `cyankiwi/gemma-4-26B-A4B-it-AWQ-4bit`, on vLLM; one 24 GB GPU is enough) — see
-[`kit/README.md`](kit/README.md) §2. Then:
+[`kit/README.md`](kit/README.md) §2. No GPU? Get a free patient API key on the [ViOSCE Playground](https://huggingface.co/spaces/nghiaump/ViOSCE-playground) and replace the two
+`--patient-*` options below with `--patient-hosted` (§2a). Then:
 ```bash
 viosce check --patient-base-url http://127.0.0.1:8000/v1 --patient-model viosce-patient
 viosce run --doctor llm --doctor-base-url <your endpoint> --doctor-model <your model> \
@@ -47,7 +48,7 @@ viosce compare runs/my-llm               # paired difference to every leaderboar
 ## Leaderboard
 *maintainers' runs on the resources released as 0.12 (before the physician validation); the validation changed no disease or symptom id, so the credit sets and these scores are unchanged, and the question-bank changes listed in the changelog (1.0.0) take effect in new runs.*
 
-<p align="center"><img src="https://huggingface.co/datasets/nghiaump/ViOSCE-assets/resolve/main/1.0.0/fig2_results.png" alt="Strict MRR@30 with 95% confidence intervals for every agent on test_seen and test_unseen, and strict recall at k from 1 to 10 on test_seen" width="880"></p>
+<p align="center"><img src="https://huggingface.co/datasets/nghiaump/ViOSCE-assets/resolve/main/1.1.0/fig2_results.png" alt="Strict MRR@30 with 95% confidence intervals for every agent on test_seen and test_unseen, and strict recall at k from 1 to 10 on test_seen" width="880"></p>
 
 | agent | `test_seen` strict MRR@30 [95% CI] | `test_seen` R@10 (%) | `test_unseen` strict MRR@30 [95% CI] | `test_unseen` R@10 (%) | `test_seen` macro-system MRR@30 | `test_seen` lenient MRR@30 | `dev` strict MRR@30 (development) | ViOSCE-Lite strict MRR@30 | mean questions | patient fallback (% of turns) |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -59,7 +60,7 @@ viosce compare runs/my-llm               # paired difference to every leaderboar
 | AgentClinic-style | **0.179** [0.145, 0.214] | 28.4 | **0.217** [0.145, 0.295] | 28.8 | 0.193 | 0.253 | 0.214 | 0.206 | 41.8 | 12.0 |
 | No questions (floor) | **0.106** [0.079, 0.134] | 19.9 | **0.059** [0.029, 0.097] | 12.1 | 0.112 | 0.134 | 0.089 | 0.053 | 0.0 | — |
 
-`test_seen` n = 362; `test_unseen` n = 198; `dev` n = 1152. Ranked by `test_seen` strict MRR@30 (primary). 95% CI: bootstrap over diseases. Run: bench-l4 opening 1 of 2 (pre-registered control block), scorer d505b84563afb174; simulator Gemma 4 26B-A4B-it, AWQ 4-bit, simulator r10L-2. All agents were run on the same profiles with the same simulator, budget (50 questions) and LLM. MediQ-style was run on a pre-registered hash-stratified subset of `dev` (its `dev` cell is the mean over that subset); every other agent covers every profile, and a profile without a final list scores 0. Mean questions and patient fallback are over all interviews of the run (fallback for the kit sample doctor: test splits). `dev` and ViOSCE-Lite are development numbers; the leaderboard is the test columns.
+`test_seen` n = 362; `test_unseen` n = 198; `dev` n = 1152. Ranked by `test_seen` strict MRR@30 (primary). 95% CI: bootstrap over diseases. Run: bench-l4, the maintainers' leaderboard run (first of its two pre-registered test openings: GRACE against the baseline agents), scorer version d505b84563afb174; simulator Gemma 4 26B-A4B-it, AWQ 4-bit, simulator r10L-2. All agents were run on the same profiles with the same simulator, budget (50 questions) and LLM. MediQ-style was run on a pre-registered hash-stratified subset of `dev` (its `dev` cell is the mean over that subset); every other agent covers every profile, and a profile without a final list scores 0. Mean questions and patient fallback are over all interviews of the run (fallback for the kit sample doctor: test splits). `dev` and ViOSCE-Lite are development numbers; the leaderboard is the test columns.
 
 Measurement conditions: the profiles were written from the same catalog and question bank that GRACE and the Bank doctor ask from, and the simulator
 answers free-form questions less reliably than questions phrased like the question bank. The Bank doctor (the same LLM choosing bank questions without
@@ -85,7 +86,7 @@ limitations are in the [dataset card](https://huggingface.co/datasets/nghiaump/V
   title  = {ViOSCE: Vietnamese Outpatient Simulated Clinical Encounters, a Benchmark for Interactive History-Taking and Diagnosis},
   author = {Nguyen, Dai-Nghia},
   year   = {2026},
-  note   = {Version 1.0.0},
+  note   = {Version 1.1.0},
   doi    = {10.5281/zenodo.24672205},
   url    = {https://huggingface.co/datasets/nghiaump/ViOSCE}
 }
@@ -107,7 +108,7 @@ Dai-Nghia Nguyen — University of Science, Vietnam National University Ho Chi M
 
 **Attribution and moral rights.** Credit line for reuse: *ViOSCE by Dai-Nghia Nguyen, https://doi.org/10.5281/zenodo.24672205, licensed under CC BY 4.0* (data) or Apache-2.0 (code); state any changes you made. The author asserts the moral right to be identified as the author of ViOSCE.
 
-**Evidence of authorship.** Each release has an authorship manifest (the SHA-256 of every file, including the held-out splits) timestamped with RFC 3161 and OpenTimestamps, and is archived with a DOI on Zenodo and in Software Heritage.
+**Evidence of authorship.** Each release has an authorship manifest (the SHA-256 of every file, including the held-out splits) timestamped with RFC 3161 and OpenTimestamps; the code, scorer and leaderboard of each release are archived with a DOI on Zenodo and in Software Heritage (the patient profiles are not in these archives).
 
 Questions and error reports: [Discussions](https://github.com/nghiaump/ViOSCE/discussions) or
 [issues](https://github.com/nghiaump/ViOSCE/issues).

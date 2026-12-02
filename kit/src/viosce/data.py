@@ -30,9 +30,9 @@ def sha256_file(p: Path) -> str:
 
 
 def resolve_root(data: str | None = None, revision: str | None = None) -> Path:
-    """Local snapshot dir (``--data`` or $VIOSCE_DATA, or the kit's parent directory when the kit sits inside the dataset repo as ``kit/``);
-    otherwise download from the Hub (requires `huggingface_hub` and an accepted access request)."""
-    cands = [data, os.environ.get("VIOSCE_DATA")]
+    """Local snapshot dir: ``--data`` · $VIOSCE_DATA · the current directory or ``./ViOSCE`` · the kit's parent directory when the kit is installed
+    in place (``pip install -e``) inside the dataset repo; otherwise download from the Hub (requires `huggingface_hub` and an accepted access request)."""
+    cands = [data, os.environ.get("VIOSCE_DATA"), os.getcwd(), os.path.join(os.getcwd(), "ViOSCE")]   # 1.1.0: a plain `pip install ./kit` lives in the venv
     here = Path(__file__).resolve()
     cands += [str(p) for p in list(here.parents)[2:5]]                     # <repo>/kit/src/viosce/data.py ⇒ <repo>
     for c in cands:

@@ -1,5 +1,5 @@
 {
- "simulator_version": "r10L-1",
+ "simulator_version": "r10L-2",
  "model_repo": "cyankiwi/gemma-4-26B-A4B-it-AWQ-4bit",
  "model_revision": "5c5db8a7",
  "model_desc": "Gemma 4 26B-A4B-it, AWQ 4-bit",

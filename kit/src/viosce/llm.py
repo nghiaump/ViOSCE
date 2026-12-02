@@ -34,10 +34,14 @@ class RoleConfig:
     timeout: float = 300.0
     max_retries: int = 3
     extra_body: dict = field(default_factory=dict)
+    token_param: str = "max_tokens"                   # "max_completion_tokens" for APIs that reject max_tokens (e.g. OpenAI reasoning models)
 
     def public(self) -> dict:
         """Settings that define the role (no key, no URL) — part of the run's config hash."""
-        return {"model": self.model, "temperature": self.temperature, "seed": self.seed, "extra_body": self.extra_body}
+        d = {"model": self.model, "temperature": self.temperature, "seed": self.seed, "extra_body": self.extra_body}
+        if self.token_param != "max_tokens":
+            d["token_param"] = self.token_param
+        return d
 
 
 class Usage:
@@ -97,7 +101,7 @@ class RoleClient:
 
     def _create(self, messages: list, max_tokens: int, temperature: float | None, extra: dict | None):
         import openai
-        kw = {"model": self.cfg.model, "messages": messages, "max_tokens": max_tokens,
+        kw = {"model": self.cfg.model, "messages": messages, self.cfg.token_param: max_tokens,
               "temperature": self.cfg.temperature if temperature is None else temperature}
         if self.cfg.seed is not None:
             kw["seed"] = self.cfg.seed

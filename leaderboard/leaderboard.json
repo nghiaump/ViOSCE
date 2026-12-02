@@ -2,7 +2,7 @@
  "benchmark": "ViOSCE",
  "status": "maintainers' runs on the resources released as 0.12 (before the physician validation); the validation changed no disease or symptom id, so the credit sets and these scores are unchanged, and the question-bank changes listed in the changelog (1.0.0) take effect in new runs",
  "primary_metric": "test_seen, strict MRR@30",
- "run": "bench-l4 opening 1 of 2 (pre-registered control block), scorer d505b84563afb174",
+ "run": "bench-l4, the maintainers' leaderboard run (first of its two pre-registered test openings: GRACE against the baseline agents), scorer version d505b84563afb174",
  "simulator": "Gemma 4 26B-A4B-it, AWQ 4-bit, simulator r10L-2",
  "agents": [
   {

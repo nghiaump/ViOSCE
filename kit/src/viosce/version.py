@@ -1,9 +1,9 @@
 """Three separate versions (dataset · patient simulator · kit). Changing a patient prompt, the routing code, the simulator data tables or the patient
 model is a new SIMULATOR_VERSION; results obtained with different simulator versions are not comparable."""
 
-KIT_VERSION = "1.0.0"
+KIT_VERSION = "1.1.0"
 SIMULATOR_VERSION = "r10L-2"
-DATASET_VERSION = "1.0.0"                             # the dataset release that carries this kit; pins = snapshot 1.0.0 (physician-validated catalog + question bank)
+DATASET_VERSION = "1.1.0"                             # the dataset release that carries this kit; data files identical to 1.0.0 (same pins below), kit + docs changed
 DATASET_REPO = "nghiaump/ViOSCE"
 
 # sha256 of the dataset files the kit reads (from the dataset's SHA256SUMS). A mismatch is reported by `viosce check`; runs on a different
@@ -26,6 +26,10 @@ SIMULATOR_FILES = {
     "patient/engine.py": "470b9c09e42b88d5d0db4ee7122e3d127f2c0288e84a36be0bb0c3ff2b7955d0",
     "patient/data/sim_r10L-2.json": "ef43bbc57f4c0f0036354e71004bee3f4681869983a5c5d524a811334f420b45",
 }
+
+# The official patient, hosted by the maintainers for users without a 24 GB GPU (best effort; key from the ViOSCE Playground Space).
+HOSTED_PATIENT = {"base_url": "https://viosce-api.pentium.ink/v1", "model": "viosce-patient",
+                  "keys": "https://huggingface.co/spaces/nghiaump/ViOSCE-playground"}
 
 # The official patient. Any other model / quantisation / server / decoding ⇒ the run is labelled "custom" (it still runs).
 OFFICIAL_PATIENT = {

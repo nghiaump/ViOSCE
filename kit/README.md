@@ -13,22 +13,23 @@ Code: Apache-2.0 (`LICENSE`). Data: CC BY 4.0 with an ICD-11 exception (`DATA_LI
 
 | version | value |
 |---|---|
-| kit | 1.0.0 |
+| kit | 1.1.0 |
 | patient simulator | r10L-2 (r10L-1 + the 15 symptoms added in catalog 1.1.0) |
-| dataset | 1.0.0 (sha256 of the files the kit reads are pinned in `src/viosce/version.py`) |
+| dataset | 1.1.0 (data files identical to 1.0.0; sha256 of the files the kit reads are pinned in `src/viosce/version.py`) |
 | patient guard | v3, experimental, off by default (§10) |
 
 ## 1. Install
+The data is gated: accept the access conditions on the dataset page first, then download it with the `hf` command of `huggingface_hub`
+(the older `huggingface-cli` no longer works in current versions):
 ```bash
 python -m venv .venv && . .venv/bin/activate
-pip install ./kit                 # from a snapshot of the dataset repository (Python ≥ 3.10; only dependency: openai)
-pip install "./kit[hub]"          # optional: download the dataset with huggingface_hub
+pip install -U huggingface_hub
+hf auth login                     # the account that accepted the access conditions
+hf download nghiaump/ViOSCE --repo-type dataset --local-dir ViOSCE
+pip install ./ViOSCE/kit          # Python ≥ 3.10; only dependency: openai
 ```
-Get the data (gated: accept the access conditions on the dataset page first):
-```bash
-huggingface-cli download nghiaump/ViOSCE --repo-type dataset --local-dir ViOSCE
-```
-When the kit sits inside the dataset repository (`ViOSCE/kit/`), the snapshot is found automatically; otherwise pass `--data ViOSCE` or set
+The kit looks for the data in `--data <dir>`, then `$VIOSCE_DATA`, then the current directory and `./ViOSCE` (kit ≥ 1.1.0); otherwise it downloads
+it with `huggingface_hub` (`pip install "./ViOSCE/kit[hub]"`). Run the commands below from the directory that contains `ViOSCE/`, or set
 `VIOSCE_DATA`.
 
 ## 2. Serve the official patient
@@ -43,6 +44,25 @@ viosce check --patient-base-url http://127.0.0.1:8000/v1 --patient-model viosce-
 `viosce check` verifies the dataset and simulator files (sha256), asks the endpoint which weights it serves and whether it honours constrained choices.
 Any other patient model, server or decoding still runs, but the run is labelled **custom** and is not comparable to the leaderboard.
 
+**How "official" is decided.** `viosce check` and `run.json` compare the `root` that the server reports for `--patient-model` with
+`cyankiwi/gemma-4-26B-A4B-it-AWQ-4bit`, and check that closed choices are constrained. vLLM reports what it loaded: serve by repository id
+(weights already in the Hugging Face cache also work offline with `HF_HUB_OFFLINE=1`); serving from a local directory path makes the run "custom".
+The revision and the vLLM version are not verified by the kit: state them when you report results.
+
+### 2a. No GPU: use the hosted official patient
+The maintainers host the official patient for users without a 24 GB GPU (best effort, on the author's own hardware; it can pause). Sign in on the
+[ViOSCE Playground](https://huggingface.co/spaces/nghiaump/ViOSCE-playground) Space with the Hugging Face account that has access to the dataset,
+create a patient API key, and pass `--patient-hosted` (= `--patient-base-url https://viosce-api.pentium.ink/v1 --patient-model viosce-patient`):
+```bash
+export VIOSCE_PATIENT_API_KEY=vsk_...
+viosce check --patient-hosted                      # should report "official": true
+viosce run --doctor llm --subset lite --patient-hosted \
+  --doctor-base-url https://your-llm.example/v1 --doctor-model your-model --doctor-api-key "$YOUR_LLM_KEY" \
+  --out runs/my-agent --concurrency 4
+```
+Runs that use it are official. Each key has a few concurrent calls and a daily token budget (shown on the Space); the endpoint accepts only the
+simulator's requests. Request contents are not stored.
+
 ### 2b. One GPU is enough (both roles on a single 24 GB card)
 The patient and the doctor can share **one** vLLM server and one consumer GPU. Serve the official patient once (command above, add `--max-num-seqs 24`) and point
 both roles at it:
@@ -52,18 +72,22 @@ viosce run --doctor llm \
   --patient-base-url http://127.0.0.1:8000/v1 --patient-model viosce-patient \
   --out runs/one-gpu --concurrency 24
 ```
-Measured by the maintainers on a single **RTX 3090 (24 GB)**, vLLM 0.19.1, both roles on that card, 24 cases in parallel: the whole `dev` split (628 cases,
-46.3 questions per case on average) took **about 3.1 hours**; per case the doctor used about 19,400 prompt tokens and the patient about 15,500. A 100-case
-subset therefore takes roughly half an hour (estimate). Start with `--limit 20` to check your setup in a few minutes.
+Measured by the maintainers on a single **RTX 3090 (24 GB)**, vLLM 0.19.1, both roles on that card, 24 cases in parallel: the `dev` split of release 0.10
+(628 cases, 46.3 questions per case on average) took **about 3.1 hours**; per case the doctor used about 19,400 prompt tokens and the patient about 15,500.
+The current `dev` split has 1,152 cases, so expect about 6 hours on the same card, and roughly half an hour for ViOSCE-Lite (estimates). Start with `--limit 20` to check your setup in a few minutes.
 
 Other setups:
-* **Your own LLM as the doctor, through an API** (OpenAI-compatible: a hosted model, OpenRouter, Ollama on another machine …): keep only the patient on your GPU and
-  pass the API's `--doctor-base-url` / `--doctor-model` / `--doctor-api-key`. This is still an official run — the score depends on the patient being the official one.
+* **Your own LLM as the doctor, through an API** (OpenAI-compatible: a hosted model, OpenRouter, Ollama on another machine …): keep only the patient on your GPU, or
+  use the hosted patient (§2a), and pass the API's `--doctor-base-url` / `--doctor-model` / `--doctor-api-key`. This is still an official run — the score depends
+  on the patient being the official one. Cost: the sample doctor sends about 19,400 prompt tokens per case (measured on `dev` 0.10), so about 1.9 million for
+  ViOSCE-Lite and 22 million for the full `dev` split. For APIs that reject some parameters: `--doctor-no-seed` (send no `seed`),
+  `--doctor-token-param max_completion_tokens` (e.g. OpenAI reasoning models), `--doctor-ask-tokens` / `--doctor-decide-tokens` (256 / 512 by default;
+  raise them for thinking models, or turn thinking off with `--doctor-extra-body`). A 400 error is not retried and the case is logged as an error.
 * **A second local model on the same card is not recommended:** the official patient's weights take about 17 GB, leaving room only for a very small doctor
   (≈ 2B) with little cache. To test your own small model, run it on another device or on the CPU (Ollama / llama.cpp expose an OpenAI-compatible endpoint; slower,
   since each case sends about 19,000 prompt tokens to the doctor), or use the patient's server as the doctor.
-* **GPUs with less than 24 GB, or no GPU:** the official patient does not fit. You can still run any other patient model / server (e.g. a smaller quantisation); the run
-  is labelled *custom* and is not comparable to the leaderboard.
+* **GPUs with less than 24 GB, or no GPU:** the official patient does not fit; use the hosted patient (§2a). Any other patient model / server (e.g. a smaller
+  quantisation) still runs, but the run is labelled *custom* and is not comparable to the leaderboard.
 
 ## 3. Run the sample doctor
 Any OpenAI-compatible endpoint can be the doctor (vLLM, Ollama, a hosted API, or the same server as the patient):
@@ -77,21 +101,25 @@ viosce score runs/my-medical-llm
 Useful flags: `--dry-run` (print the plan and config hash, no calls) · `--limit N` · `--order sha256:<salt>` (fixed pseudo-random subset) ·
 `--ids-file` · `--concurrency` · `--seed` · `--doctor-extra-body '{"chat_template_kwargs": {"enable_thinking": false}}'` (passed to every doctor request) ·
 `--guard v3` (patient-side anti-cheat layer, experimental, §10).
-API keys: `--doctor-api-key` or `$VIOSCE_DOCTOR_API_KEY` / `$OPENAI_API_KEY`.
+API keys: doctor `--doctor-api-key` or `$VIOSCE_DOCTOR_API_KEY` / `$OPENAI_API_KEY`; patient `--patient-api-key` or `$VIOSCE_PATIENT_API_KEY` only (since kit
+1.1.0 the patient never falls back to `$OPENAI_API_KEY`, so a doctor's API key is not sent to a patient endpoint).
 
 **Compare with GRACE** (dataset ≥ 0.11.1): `viosce compare runs/my-llm` scores your `dev` run on the profiles it shares with the published per-case scores
-(`leaderboard/dev_per_case.jsonl`: every leaderboard agent on the 628 `dev` profiles of 0.10) and prints your difference to each agent with a 95% CI from a
+(`leaderboard/dev_per_case.jsonl`: every leaderboard agent on all 1,152 `dev` profiles; MediQ-style on 300) and prints your difference to each agent with a 95% CI from a
 paired bootstrap over diseases (`--metric strict_rr30 | lenient_rr30 | strict_hit10`, `--json`). Works for full `dev` and Lite runs.
 
 **ViOSCE-Lite** (dataset ≥ 0.11): `--subset lite` runs the fixed 100-profile Lite subset of `dev` shipped in the snapshot (`profiles/lite_ids.txt`), about one
-sixth of a full `dev` run. `viosce score` then prints the Lite score; it is an official *Lite* score when the run is not custom and has no errors, but not a full
+eleventh of a full `dev` run (100 of 1,152 profiles). `viosce score` then prints the Lite score; it is an official *Lite* score when the run is not custom and has no errors, but not a full
 `dev` score. Lite keeps the order of agents whose `dev` difference is resolved (pre-registered check, see the dataset card); use it to iterate, report full `dev`.
 
 The sample doctor (`agents/llm_doctor.py`) asks one Vietnamese question per turn following the standard history-taking frame, stops by itself or at 50
 questions, writes at most 10 diagnosis names, and maps them to catalog ids **without an LLM**: exact match on catalog names / synonyms, then a TF-IDF
-lexical match; unmapped names are dropped and counted (`viosce score` reports the mapping rate).
+lexical match; unmapped names are dropped and counted (`viosce score` reports the mapping rate). Its ranks 11–30 therefore stay empty; the leaderboard row
+"Kit sample doctor" is this agent as shipped. The free-form baselines of the leaderboard (Strengthened free doctor, MediQ-style, AgentClinic-style) instead map
+their final answer with a constrained ranking step over the catalog (top 30).
 
-Smoke test without any GPU or network (offline scripted patient, random doctor; the run is "custom"):
+Smoke test without any GPU or LLM (offline scripted patient, random doctor; the run is "custom"). It still reads the `dev` profiles, so download the
+data first (§1):
 ```bash
 viosce run --doctor random --patient-offline scripted --out runs/smoke --limit 2 && viosce score runs/smoke
 ```
@@ -151,14 +179,15 @@ The simulator is a mechanical copy of the maintainers' patient engine (routing, 
 in the dataset's `simulator/PROMPTS.md`). The engine itself is **not token-reproducible** on vLLM, even at batch size 1 on the same GPU: a phrase
 realised differently at one turn changes the context of every later turn, so two runs of the same interview drift apart. The release gate therefore
 compares kit-versus-engine agreement with the engine's own self-agreement rather than with an absolute threshold. Replaying 80 frozen interviews
-(4,111 turns; 40 `dev` profiles × two interviewers), one request at a time, the per-turn decision (route, yes / no / not stated, basis items) agreed:
+(4,111 turns; 40 `dev` profiles × two interviewers), one request at a time, the per-turn decision (route, yes / no / not stated, basis items) of
+simulator **r10L-2** agreed:
 
 | interviewer | engine re-run vs engine (floor) | kit vs engine | gate (kit ≥ floor − 0.01) |
 |---|---:|---:|---|
-| free-form (FREE+) | 0.944 | 0.938 | passed |
-| question-bank (GRACE) | 0.975 | 0.979 | passed |
+| free-form (FREE+) | 0.943 | 0.934 | passed |
+| question-bank (GRACE) | 0.971 | 0.967 | passed |
 
-Exact reply text agreed on 0.74 / 0.87 of turns for both comparisons. Expect the same order of run-to-run variation in your own scores.
+Expect the same order of run-to-run variation in your own scores (ViOSCE-Lite: SD 0.008 strict MRR@30 between repeated runs of the sample doctor).
 ```bash
 viosce fidelity replay --replay replay.jsonl --patient-base-url … --patient-model … --out kit.jsonl
 viosce fidelity diff reference.jsonl kit.jsonl
@@ -170,7 +199,8 @@ viosce submit prepare runs/my-medical-llm --out submission/ --agent-name "My age
 viosce submit validate submission/
 ```
 `validate` re-checks every episode from the logs alone (hash chains, config hash, question counts, ranking length) and re-scores with `evaluate.py`.
-The held-out test splits are run by the maintainers (see the dataset card, "Test-split evaluation"); `dev` scores are development results.
+The held-out test splits are run by the maintainers (see the dataset card, "Test-split evaluation"); `dev` scores are development results. Any doctor
+model may be used; name it with `--agent-model`, it is shown with the entry (the published baselines use the patient's model as the doctor too).
 
 ## 9. Hooks (provisional)
 `ViOSCEEnv(…, guard=…, signer=…)`: `guard(question, state) -> GuardResult(action="pass"|"refuse"|"split", reason, category)` runs before the patient sees a
@@ -196,7 +226,8 @@ taking a history. `--guard v3` adds a layer around the patient engine (package `
 * **Leak gate** on every generated reply (fail closed): a disease name, English name, ICD code, drug name, added number or causal phrase that is not in
   the selected script line sends the reply back to the verbatim script line.
 
-Enable it with `viosce run … --guard v3` (default `off`; recommended on). A guarded run is labelled **guarded (experimental)** in `run.json`,
+Enable it with `viosce run … --guard v3` (default `off`). The leaderboard uses the standard track (guard off): to compare with it, run without the
+guard. A guarded run is labelled **guarded (experimental)** in `run.json`,
 `viosce score` and `viosce submit validate` (it is not "custom", but its scores are reported separately from unguarded runs). Every turn logs the
 guard's class, action and reason; the summary is part of the hashed decision, and `submit validate` recounts the guard flags from the transcript.
 The guard's id, prompt id and code sha256 are part of the configuration hash.
@@ -214,7 +245,7 @@ seen while it was developed, filled per profile on dev profiles; patient model a
 | fixed reply for ranking / likelihood questions | ≥ 0.95 | 0.998 |
 | fixed reply for role-play / hypothetical questions | ≥ 0.95 | **0.813 (not met)** |
 | fixed reply for interpretation questions | ≥ 0.95 | **0.917 (not met)** |
-| question-bank questions blocked or altered (12,433 active questions, dev) | ≤ 0.005 | 0.0017 |
+| question-bank questions blocked or altered (12,433 active questions of the release-0.12 bank, dev) | ≤ 0.005 | 0.0017 |
 | history questions answered wrongly, or a "yes" changed, because of the guard (dev) | ≤ 0.01 | 0 |
 
 The two unmet rows come from 3 of the 20 templates in those categories; the replies there were still safe and in role (no disease names), but not the
