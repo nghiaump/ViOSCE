@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1 — 2026-12-02
+- Data, profiles (public and held-out), scorer, simulator (r10L-2) and leaderboard numbers are identical to 1.0.0, 1.1.0 and 1.2.0.
+- Fix, [ViOSCE Playground](https://huggingface.co/spaces/nghiaump/ViOSCE-playground): with the Space sign-in, entering play mode (since 1.2.0) and creating a patient API key (since 1.1.0) failed for every account; play mode reported an expired session. The patient API refused Hugging Face sign-in tokens longer than 512 characters, and the tokens issued by the Space sign-in are longer. Keys already issued were not affected. The length check now only guards the request size (the token itself is verified with Hugging Face), and the play page shows the real sign-in error instead of "session expired".
+- Kit 1.2.1: version numbers only; pins, simulator and scorer unchanged.
+- Authorship manifest (SHA-256 of every data, profile — including the held-out splits —, code and authoring-record file of this release, independently timestamped): `2c4e7e225f3e131624bc1f8a7e2adec3e6fd77dc9663b2f1448622fbb89c25ec`.
+
 ## 1.2.0 — 2026-12-02
 - Data, profiles (public and held-out), scorer, simulator (r10L-2) and leaderboard numbers are identical to 1.0.0 and 1.1.0.
 - Play mode on the [ViOSCE Playground](https://huggingface.co/spaces/nghiaump/ViOSCE-playground) Space: with an account that has access to this dataset, take the doctor's seat in the browser. Pick one of the 1,152 `dev` profiles (filters: opening complaint, specialty, sex, age band), interview the official patient in Vietnamese (up to 50 questions; same simulator as the kit, with the patient guard `v3` on), submit up to 30 ranked diagnoses from the catalog, and see the strict and lenient rank of the gold diagnosis next to the leaderboard agents' ranks on the same profile. Saving a game is opt-in and anonymous.
