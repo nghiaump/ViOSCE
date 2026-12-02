@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1 — 2026-12-03
+- Data, profiles (public and held-out), scorer, simulator (r10L-2) and leaderboard numbers are identical to 1.0.0 through 1.3.0.
+- Documentation: the dataset card and the GitHub README gain a section *Checks on GRACE's lead*. GRACE is the author's method and asks from the question bank the profiles were written against; the section gathers the checks already run on its lead — the Bank doctor (same bank, no GRACE reasoning) scores within or below the range of the free-form agents; the pre-registered fallback sensitivity analysis (moved there); a pre-registered replay in which the five baselines that ask questions write their own diagnoses (GRACE still leads on both held-out splits, every 95% CI above 0); and the CPU rebuild of the GRACE reference files — and how others can repeat the comparison. Limitations add a *Same author* note.
+- Kit 1.3.1: version numbers only; pins, simulator and scorer unchanged.
+- Authorship manifest (SHA-256 of every data, profile — including the held-out splits —, code and authoring-record file of this release, independently timestamped): `01eff7237ac6e4809ec8b5448bcc9b127cab72ca424c19b1507614223150a4dc`.
+
 ## 1.3.0 — 2026-12-02
 - Data, profiles (public and held-out), scorer, simulator (r10L-2) and leaderboard numbers are identical to 1.0.0 through 1.2.1.
 - [ViOSCE Playground](https://huggingface.co/spaces/nghiaump/ViOSCE-playground), play mode: after you submit, the result shows GRACE's reference result on the same patient — the strict and lenient rank of the gold diagnosis in each of GRACE's two decision rounds, its top 10 next to yours, and, on request, the whole interview GRACE held and the record it accumulated (positive and negative findings, symptom features by axis, other answers). These come from the published `dev` traces in [GRACE reference](https://huggingface.co/nghiaump/GRACE-reference) 0.12.0, the same run as the GRACE leaderboard row (strict RR@30 rebuilt from the traces matches `leaderboard/dev_per_case.jsonl` on all 1,152 profiles). The result also adds score tiles and rank bars for you and every leaderboard agent.

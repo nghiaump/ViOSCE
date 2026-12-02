@@ -1,7 +1,7 @@
 {
  "title": "ViOSCE: Vietnamese Outpatient Simulated Clinical Encounters — evaluation kit, official scorer and leaderboard",
  "upload_type": "software",
- "version": "1.3.0",
+ "version": "1.3.1",
  "description": "<p>Evaluation kit, official scorer and leaderboard of ViOSCE, a benchmark for interactive history-taking and diagnosis in Vietnamese: a doctor agent interviews a simulated adult patient (at most 50 questions) and ranks at most 30 diseases from a fixed catalog. The data (catalog, question bank, simulated patient profiles) is on the Hugging Face Hub: https://huggingface.co/datasets/nghiaump/ViOSCE.</p><p>ViOSCE is an original work by Dai-Nghia Nguyen, who conceived and created it and holds its copyright. The author's work covers ViOSCE as a whole, including the selection, coordination and arrangement of its content, and each of its parts: the disease and symptom catalogs, the question bank, the patient-profile schema and the simulated patient profiles, the writing rubrics and acceptance criteria, the case mix and data splits, the interview protocol and the patient-simulator resources, the scoring rules, the evaluation kit and the documentation. The author designed each part, verified the catalogs, supplied the source material, defined the review procedure, reviewed samples and validated the results against the acceptance criteria. Language models were used as tools under the author's direction, to write profile text to the author's specification and to check it against the author's criteria. They are not authors or contributors of ViOSCE, and they did not decide what ViOSCE contains. The author takes full responsibility for its content. ViOSCE is the author's personal work, created on the author's own initiative; the affiliation identifies the author.</p>",
  "creators": [
   {
@@ -36,5 +36,5 @@
    "resource_type": "dataset"
   }
  ],
- "notes": "Copyright (c) 2026 Dai-Nghia Nguyen. Authorship manifest of release 1.3.0 (SHA-256 of every data, profile — including the held-out splits —, code and authoring-record file; independently timestamped): 1c1a4f2c833cd9b1b2a6c5d58a8ca3d0a1557615b0ccacd5bc3b9055e8bf1a48"
+ "notes": "Copyright (c) 2026 Dai-Nghia Nguyen. Authorship manifest of release 1.3.1 (SHA-256 of every data, profile — including the held-out splits —, code and authoring-record file; independently timestamped): 01eff7237ac6e4809ec8b5448bcc9b127cab72ca424c19b1507614223150a4dc"
 }
