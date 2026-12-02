@@ -13,9 +13,9 @@ Code: Apache-2.0 (`LICENSE`). Data: CC BY 4.0 with an ICD-11 exception (`DATA_LI
 
 | version | value |
 |---|---|
-| kit | 1.1.0 |
+| kit | 1.2.0 |
 | patient simulator | r10L-2 (r10L-1 + the 15 symptoms added in catalog 1.1.0) |
-| dataset | 1.1.0 (data files identical to 1.0.0; sha256 of the files the kit reads are pinned in `src/viosce/version.py`) |
+| dataset | 1.2.0 (data files identical to 1.0.0; sha256 of the files the kit reads are pinned in `src/viosce/version.py`) |
 | patient guard | v3, experimental, off by default (§10) |
 
 ## 1. Install
@@ -62,6 +62,8 @@ viosce run --doctor llm --subset lite --patient-hosted \
 ```
 Runs that use it are official. Each key has a few concurrent calls and a daily token budget (shown on the Space); the endpoint accepts only the
 simulator's requests. Request contents are not stored.
+The same Space also has a play mode (ViOSCE ≥ 1.2.0): interview a `dev` patient yourself in the browser, submit up to 30 diagnoses and compare your rank
+with the leaderboard agents on that case. Nothing to install.
 
 ### 2b. One GPU is enough (both roles on a single 24 GB card)
 The patient and the doctor can share **one** vLLM server and one consumer GPU. Serve the official patient once (command above, add `--max-num-seqs 24`) and point

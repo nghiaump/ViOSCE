@@ -7,7 +7,7 @@ interviews a simulated adult patient (at most 50 questions, one question per tur
 catalog of 2,033 diseases. The primary metric is strict MRR@30; Recall@10 is reported next to it. The patients are simulated from written
 standardized-patient profiles; they are not real patient records. The disease and symptom catalogs and the question bank were validated by qualified physicians. The simulated patient profiles are being sent for physician review.
 
-<p align="center"><img src="https://huggingface.co/datasets/nghiaump/ViOSCE-assets/resolve/main/1.1.0/fig1_overview.png" alt="ViOSCE at a glance: the task shown with the opening of a real dev interview, what the release contains, and strict MRR@30 of every agent on test_seen" width="880"></p>
+<p align="center"><img src="https://huggingface.co/datasets/nghiaump/ViOSCE-assets/resolve/main/1.2.0/fig1_overview.png" alt="ViOSCE at a glance: the task shown with the opening of a real dev interview, what the release contains, and strict MRR@30 of every agent on test_seen" width="880"></p>
 <p align="center"><sub><b>Figure 1.</b> The task, shown with a real <code>dev</code> interview (English gloss in grey); what the release contains; strict MRR@30 on the held-out <code>test_seen</code> patients, 95% CI († asks from the ViOSCE question bank).</sub></p>
 
 This repository holds the code and the published results. The data is on the Hugging Face Hub.
@@ -45,9 +45,12 @@ viosce compare runs/my-llm               # paired difference to every leaderboar
 ```
 `evaluate.py` can also be run directly on a predictions file: `python evaluate.py --predictions predictions.jsonl --data <dataset snapshot>`.
 
-## ViOSCE Playground: no GPU needed
-The maintainers host the official patient model. Sign in on the [ViOSCE Playground](https://huggingface.co/spaces/nghiaump/ViOSCE-playground) Space with the Hugging Face account that has access to
-the dataset, create a free patient API key, and run with `--patient-hosted`; such runs are official:
+## ViOSCE Playground: play the doctor, or run without a GPU
+**Play in the browser.** On the [ViOSCE Playground](https://huggingface.co/spaces/nghiaump/ViOSCE-playground) Space (Hugging Face account with access to the dataset), pick a `dev` patient, take the
+history in Vietnamese (up to 50 questions), submit up to 30 ranked diagnoses and compare your rank with the leaderboard agents on the same patient.
+
+**No GPU needed for agents.** The maintainers host the official patient model. Sign in on the Space, create a free patient API key, and run with
+`--patient-hosted`; such runs are official:
 ```bash
 export VIOSCE_PATIENT_API_KEY=vsk_...
 viosce check --patient-hosted
@@ -55,12 +58,12 @@ viosce run --doctor llm --doctor-base-url <your endpoint> --doctor-model <your m
 ```
 Only the patient's model calls leave your machine; your doctor runs wherever you choose. Each key has a daily budget (ViOSCE-Lite fits in one day), the
 endpoint accepts only the kit's patient prompts, and request contents are not stored: see the
-[Playground section of the dataset card](https://huggingface.co/datasets/nghiaump/ViOSCE#viosce-playground-run-without-a-gpu).
+[Playground section of the dataset card](https://huggingface.co/datasets/nghiaump/ViOSCE#viosce-playground-play-the-doctor-or-run-without-a-gpu).
 
 ## Leaderboard
 *maintainers' runs on the resources released as 0.12 (before the physician validation); the validation changed no disease or symptom id, so the credit sets and these scores are unchanged, and the question-bank changes listed in the changelog (1.0.0) take effect in new runs.*
 
-<p align="center"><img src="https://huggingface.co/datasets/nghiaump/ViOSCE-assets/resolve/main/1.1.0/fig2_results.png" alt="Strict MRR@30 with 95% confidence intervals for every agent on test_seen and test_unseen, and strict recall at k from 1 to 10 on test_seen" width="880"></p>
+<p align="center"><img src="https://huggingface.co/datasets/nghiaump/ViOSCE-assets/resolve/main/1.2.0/fig2_results.png" alt="Strict MRR@30 with 95% confidence intervals for every agent on test_seen and test_unseen, and strict recall at k from 1 to 10 on test_seen" width="880"></p>
 
 | agent | `test_seen` strict MRR@30 [95% CI] | `test_seen` R@10 (%) | `test_unseen` strict MRR@30 [95% CI] | `test_unseen` R@10 (%) | `test_seen` macro-system MRR@30 | `test_seen` lenient MRR@30 | `dev` strict MRR@30 (development) | ViOSCE-Lite strict MRR@30 | mean questions | patient fallback (% of turns) |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -98,7 +101,7 @@ limitations are in the [dataset card](https://huggingface.co/datasets/nghiaump/V
   title  = {ViOSCE: Vietnamese Outpatient Simulated Clinical Encounters, a Benchmark for Interactive History-Taking and Diagnosis},
   author = {Nguyen, Dai-Nghia},
   year   = {2026},
-  note   = {Version 1.1.0},
+  note   = {Version 1.2.0},
   doi    = {10.5281/zenodo.24672205},
   url    = {https://huggingface.co/datasets/nghiaump/ViOSCE}
 }

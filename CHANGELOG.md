@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 — 2026-12-02
+- Data, profiles (public and held-out), scorer, simulator (r10L-2) and leaderboard numbers are identical to 1.0.0 and 1.1.0.
+- Play mode on the [ViOSCE Playground](https://huggingface.co/spaces/nghiaump/ViOSCE-playground) Space: with an account that has access to this dataset, take the doctor's seat in the browser. Pick one of the 1,152 `dev` profiles (filters: opening complaint, specialty, sex, age band), interview the official patient in Vietnamese (up to 50 questions; same simulator as the kit, with the patient guard `v3` on), submit up to 30 ranked diagnoses from the catalog, and see the strict and lenient rank of the gold diagnosis next to the leaderboard agents' ranks on the same profile. Saving a game is opt-in and anonymous.
+- Kit 1.2.0: version numbers and a pointer to play mode in the README; pins, simulator and scorer unchanged.
+- Authorship manifest (SHA-256 of every data, profile — including the held-out splits —, code and authoring-record file of this release, independently timestamped): `f3eda8570cb8adbf33a7f423b9f882b88257908ded47dc059a589fe0e22f83ea`.
+
 ## 1.1.0 — 2026-12-02
 - Data, profiles (public and held-out), scorer, simulator (r10L-2) and leaderboard numbers are identical to 1.0.0; this release changes the kit and the documentation.
 - Hosted official patient: the [ViOSCE Playground](https://huggingface.co/spaces/nghiaump/ViOSCE-playground) Space issues a free patient API key to accounts with access to this dataset; `viosce run --patient-hosted` uses it, and such runs are official. No GPU is needed when the doctor is a hosted LLM.
