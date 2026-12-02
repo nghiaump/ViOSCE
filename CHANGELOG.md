@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.2 — 2026-12-03
+- Data, profiles (public and held-out), scorer, simulator (r10L-2) and leaderboard numbers are identical to 1.0.0 through 1.3.1.
+- Documentation fix: 1.3.1 said the released files let others *repeat* the comparison. That overstated it: the runner for GRACE's live interviews and the re-implemented baselines are not released. The card and README now say what can be checked independently — GRACE's `dev` row from the GRACE reference files, and the Kit sample doctor, the floor or any new agent with the hosted patient and the public scorer.
+- Kit 1.3.2: version numbers only; pins, simulator and scorer unchanged.
+- Authorship manifest (SHA-256 of every data, profile — including the held-out splits —, code and authoring-record file of this release, independently timestamped): `48511667e7e7a9c9b548722e105ba31bfe09fc17e079d1f1f9560bf1acf3bf5f`.
+
 ## 1.3.1 — 2026-12-03
 - Data, profiles (public and held-out), scorer, simulator (r10L-2) and leaderboard numbers are identical to 1.0.0 through 1.3.0.
 - Documentation: the dataset card and the GitHub README gain a section *Checks on GRACE's lead*. GRACE is the author's method and asks from the question bank the profiles were written against; the section gathers the checks already run on its lead — the Bank doctor (same bank, no GRACE reasoning) scores within or below the range of the free-form agents; the pre-registered fallback sensitivity analysis (moved there); a pre-registered replay in which the five baselines that ask questions write their own diagnoses (GRACE still leads on both held-out splits, every 95% CI above 0); and the CPU rebuild of the GRACE reference files — and how others can repeat the comparison. Limitations add a *Same author* note.

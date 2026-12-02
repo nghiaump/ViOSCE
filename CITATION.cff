@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: If you use ViOSCE, please cite it as below.
 type: software
 title: 'ViOSCE: evaluation kit, official scorer and leaderboard'
-version: 1.3.1
+version: 1.3.2
 date-released: '2026-12-03'
 authors:
 - family-names: Nguyen
@@ -29,7 +29,7 @@ preferred-citation:
     affiliation: University of Science, Vietnam National University Ho Chi Minh City
     orcid: https://orcid.org/0009-0001-8575-5634
   year: 2026
-  version: 1.3.1
+  version: 1.3.2
   url: https://huggingface.co/datasets/nghiaump/ViOSCE
   doi: 10.5281/zenodo.24672205
 doi: 10.5281/zenodo.24672205

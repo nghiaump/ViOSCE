@@ -7,7 +7,7 @@ interviews a simulated adult patient (at most 50 questions, one question per tur
 catalog of 2,033 diseases. The primary metric is strict MRR@30; Recall@10 is reported next to it. The patients are simulated from written
 standardized-patient profiles; they are not real patient records. The disease and symptom catalogs and the question bank were validated by qualified physicians. The simulated patient profiles are being sent for physician review.
 
-<p align="center"><img src="https://huggingface.co/datasets/nghiaump/ViOSCE-assets/resolve/main/1.3.1/fig1_overview.png" alt="ViOSCE at a glance: the task shown with the opening of a real dev interview, what the release contains, and strict MRR@30 of every agent on test_seen" width="880"></p>
+<p align="center"><img src="https://huggingface.co/datasets/nghiaump/ViOSCE-assets/resolve/main/1.3.2/fig1_overview.png" alt="ViOSCE at a glance: the task shown with the opening of a real dev interview, what the release contains, and strict MRR@30 of every agent on test_seen" width="880"></p>
 <p align="center"><sub><b>Figure 1.</b> The task, shown with a real <code>dev</code> interview (English gloss in grey); what the release contains; strict MRR@30 on the held-out <code>test_seen</code> patients, 95% CI († asks from the ViOSCE question bank).</sub></p>
 
 This repository holds the code and the published results. The data is on the Hugging Face Hub.
@@ -64,7 +64,7 @@ endpoint accepts only the kit's patient prompts, and request contents are not st
 ## Leaderboard
 *maintainers' runs on the resources released as 0.12 (before the physician validation); the validation changed no disease or symptom id, so the credit sets and these scores are unchanged, and the question-bank changes listed in the changelog (1.0.0) take effect in new runs.*
 
-<p align="center"><img src="https://huggingface.co/datasets/nghiaump/ViOSCE-assets/resolve/main/1.3.1/fig2_results.png" alt="Strict MRR@30 with 95% confidence intervals for every agent on test_seen and test_unseen, and strict recall at k from 1 to 10 on test_seen" width="880"></p>
+<p align="center"><img src="https://huggingface.co/datasets/nghiaump/ViOSCE-assets/resolve/main/1.3.2/fig2_results.png" alt="Strict MRR@30 with 95% confidence intervals for every agent on test_seen and test_unseen, and strict recall at k from 1 to 10 on test_seen" width="880"></p>
 
 | agent | `test_seen` strict MRR@30 [95% CI] | `test_seen` R@10 (%) | `test_unseen` strict MRR@30 [95% CI] | `test_unseen` R@10 (%) | `test_seen` macro-system MRR@30 | `test_seen` lenient MRR@30 | `dev` strict MRR@30 (development) | ViOSCE-Lite strict MRR@30 | mean questions | patient fallback (% of turns) |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -84,7 +84,7 @@ endpoint accepts only the kit's patient prompts, and request contents are not st
 - *Diagnoses in the agents' own words.* The free-form baselines and the Bank doctor end by choosing 30 catalog entries, the Kit sample doctor by matching at most 10 names. In a pre-registered replay of the locked interviews of these five baselines, each wrote up to 30 diagnoses in its own words, mapped to catalog entries afterwards; GRACE's lead was then +0.109 to +0.142 (`test_seen`) and +0.104 to +0.142 (`test_unseen`), every 95% CI above 0, with any case for which a baseline returned no list counted as correct at rank 1.
 - *Re-running GRACE.* From the gated [GRACE reference](https://huggingface.co/nghiaump/GRACE-reference) files, GRACE's learned encoders rebuilt on a CPU return the same 30 candidates on all 1,150 `dev` records with a ranked list, and the public scorer gives GRACE 0.449 strict MRR@30 on `dev`, within 0.0001 of the leaderboard value. The [ViOSCE Playground](https://huggingface.co/spaces/nghiaump/ViOSCE-playground) shows GRACE's interview and accumulated record on the `dev` patients.
 
-GRACE was not tuned on ViOSCE: its configuration was fixed on the author's own development data, and the agents, configurations and analysis were registered before the test splits were opened. To repeat the comparison independently, the kit, scorer, `dev` profiles and per-case `dev` results (`leaderboard/dev_per_case.jsonl`) are public, the official patient is hosted (no GPU needed, see the [Playground](https://huggingface.co/spaces/nghiaump/ViOSCE-playground)), and the held-out splits are run for any team on request (see *Submitting results* below). Re-runs by others are welcome in [Discussions](https://github.com/nghiaump/ViOSCE/discussions).
+GRACE was not tuned on ViOSCE: its configuration was fixed on the author's own development data, and the agents, configurations and analysis were registered before the test splits were opened. Independent checks: GRACE's `dev` row can be checked from the GRACE reference files (the runner for GRACE's live interviews is not yet released); the kit, scorer, `dev` profiles and per-case `dev` results (`leaderboard/dev_per_case.jsonl`) are public; the official patient is hosted (no GPU needed, see the [Playground](https://huggingface.co/spaces/nghiaump/ViOSCE-playground)), so anyone can run the Kit sample doctor, the floor or their own agent on the same patients; and the held-out splits are run for any team on request (see *Submitting results* below). Re-runs by others are welcome in [Discussions](https://github.com/nghiaump/ViOSCE/discussions).
 
 Measurement conditions: the simulator answers free-form questions less reliably than questions phrased like the question bank. Agent descriptions, the
 patient fallback rates and the known simulator limitations are in the [dataset card](https://huggingface.co/datasets/nghiaump/ViOSCE#leaderboard).
@@ -107,7 +107,7 @@ patient fallback rates and the known simulator limitations are in the [dataset c
   title  = {ViOSCE: Vietnamese Outpatient Simulated Clinical Encounters, a Benchmark for Interactive History-Taking and Diagnosis},
   author = {Nguyen, Dai-Nghia},
   year   = {2026},
-  note   = {Version 1.3.1},
+  note   = {Version 1.3.2},
   doi    = {10.5281/zenodo.24672205},
   url    = {https://huggingface.co/datasets/nghiaump/ViOSCE}
 }
