@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.3 — 2026-12-03
+- Data, profiles (public and held-out), scorer, simulator (r10L-2) and leaderboard numbers are identical to 1.0.0 through 1.3.2.
+- Documentation: *Construction and quality control* now states the sources of the catalog and question bank precisely: study materials that Vietnamese medical students and physicians share publicly for learning, including handwritten notes, which the author collected, compiled, adapted and normalised; the released catalogs, question bank and profiles are this compilation, contain no passages of the source materials, and the source materials are not redistributed. The earlier sentence also said "the authors"; ViOSCE has one author.
+- Kit 1.3.3: version numbers only; pins, simulator and scorer unchanged.
+- Authorship manifest (SHA-256 of every data, profile — including the held-out splits —, code and authoring-record file of this release, independently timestamped): `468f15545ba5e5baf319d702312d5c5a918b6c3222afe142ab3ebb3fa5d2e9d2`.
+
 ## 1.3.2 — 2026-12-03
 - Data, profiles (public and held-out), scorer, simulator (r10L-2) and leaderboard numbers are identical to 1.0.0 through 1.3.1.
 - Documentation fix: 1.3.1 said the released files let others *repeat* the comparison. That overstated it: the runner for GRACE's live interviews and the re-implemented baselines are not released. The card and README now say what can be checked independently — GRACE's `dev` row from the GRACE reference files, and the Kit sample doctor, the floor or any new agent with the hosted patient and the public scorer.
