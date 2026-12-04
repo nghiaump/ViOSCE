@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0 — 2026-12-04
+- Validation freeze: this version is the fixed reference for re-running results on the physician-validated catalog and question bank. It includes every physician review received by the freeze (2026-12-04, 12:00 UTC+7); reviews received later go into a later version, with a note on what changed.
+- Data, profiles (public and held-out), scorer, simulator (r10L-2) and leaderboard numbers are identical to 1.0.0 through 1.3.3: the reviews received by the freeze were already applied in 1.0.0.
+- Kit 1.4.0: version numbers only; pins, simulator and scorer unchanged.
+- Authorship manifest (SHA-256 of every data, profile — including the held-out splits —, code and authoring-record file of this release, independently timestamped): `f75d4ac0c785cac4320af1dacd93e5c80fa58c32939e0ee1d5c093911889860a`.
+
 ## 1.3.3 — 2026-12-03
 - Data, profiles (public and held-out), scorer, simulator (r10L-2) and leaderboard numbers are identical to 1.0.0 through 1.3.2.
 - Documentation: *Construction and quality control* now states the sources of the catalog and question bank precisely: study materials that Vietnamese medical students and physicians share publicly for learning, including handwritten notes, which the author collected, compiled, adapted and normalised; the released catalogs, question bank and profiles are this compilation, contain no passages of the source materials, and the source materials are not redistributed. The earlier sentence also said "the authors"; ViOSCE has one author.
