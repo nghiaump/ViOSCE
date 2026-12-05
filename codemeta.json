@@ -2,7 +2,7 @@
  "@context": "https://w3id.org/codemeta/3.0",
  "@type": "SoftwareSourceCode",
  "name": "ViOSCE: Vietnamese Outpatient Simulated Clinical Encounters — evaluation kit, official scorer and leaderboard",
- "version": "1.4.0",
+ "version": "1.5.0",
  "description": "Evaluation kit, official scorer and leaderboard of ViOSCE, a benchmark for interactive history-taking and diagnosis in Vietnamese.",
  "author": [
   {

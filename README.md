@@ -7,7 +7,7 @@ interviews a simulated adult patient (at most 50 questions, one question per tur
 catalog of 2,033 diseases. The primary metric is strict MRR@30; Recall@10 is reported next to it. The patients are simulated from written
 standardized-patient profiles; they are not real patient records. The disease and symptom catalogs and the question bank were validated by qualified physicians. The simulated patient profiles are being sent for physician review.
 
-<p align="center"><img src="https://huggingface.co/datasets/nghiaump/ViOSCE-assets/resolve/main/1.4.0/fig1_overview.png" alt="ViOSCE at a glance: the task shown with the opening of a real dev interview, what the release contains, and strict MRR@30 of every agent on test_seen" width="880"></p>
+<p align="center"><img src="https://huggingface.co/datasets/nghiaump/ViOSCE-assets/resolve/main/1.5.0/fig1_overview.png" alt="ViOSCE at a glance: the task shown with the opening of a real dev interview, what the release contains, and strict MRR@30 of every agent on test_seen" width="880"></p>
 <p align="center"><sub><b>Figure 1.</b> The task, shown with a real <code>dev</code> interview (English gloss in grey); what the release contains; strict MRR@30 on the held-out <code>test_seen</code> patients, 95% CI († asks from the ViOSCE question bank).</sub></p>
 
 This repository holds the code and the published results. The data is on the Hugging Face Hub.
@@ -62,27 +62,52 @@ endpoint accepts only the kit's patient prompts, and request contents are not st
 [Playground section of the dataset card](https://huggingface.co/datasets/nghiaump/ViOSCE#viosce-playground-play-the-doctor-or-run-without-a-gpu).
 
 ## Leaderboard
-*maintainers' runs on the resources released as 0.12 (before the physician validation); the validation changed no disease or symptom id, so the credit sets and these scores are unchanged, and the question-bank changes listed in the changelog (1.0.0) take effect in new runs.*
+*official — the maintainers' run of all seven agents in one batch on release 1.4.0, the validation freeze (disease and symptom catalogs and question bank validated by physicians); it replaces the preview numbers, which are kept in the changelog (1.5.0).*
 
-<p align="center"><img src="https://huggingface.co/datasets/nghiaump/ViOSCE-assets/resolve/main/1.4.0/fig2_results.png" alt="Strict MRR@30 with 95% confidence intervals for every agent on test_seen and test_unseen, and strict recall at k from 1 to 10 on test_seen" width="880"></p>
+<p align="center"><img src="https://huggingface.co/datasets/nghiaump/ViOSCE-assets/resolve/main/1.5.0/fig2_results.png" alt="Strict MRR@30 with 95% confidence intervals for every agent on test_seen and test_unseen, and strict recall at k from 1 to 10 on test_seen" width="880"></p>
 
-| agent | `test_seen` strict MRR@30 [95% CI] | `test_seen` R@10 (%) | `test_unseen` strict MRR@30 [95% CI] | `test_unseen` R@10 (%) | `test_seen` macro-system MRR@30 | `test_seen` lenient MRR@30 | `dev` strict MRR@30 (development) | ViOSCE-Lite strict MRR@30 | mean questions | patient fallback (% of turns) |
+| agent | `test_seen` strict MRR@30 [95% CI] | `test_seen` R@10 (%) | `test_unseen` strict MRR@30 [95% CI] | `test_unseen` R@10 (%) | all test (560) strict MRR@30 | `test_seen` macro-system MRR@30 | `test_seen` lenient MRR@30 | `test_unseen` lenient MRR@30 | mean questions | patient fallback (% of turns) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| GRACE | **0.460** [0.420, 0.499] | 79.0 | **0.428** [0.363, 0.495] | 78.5 | 0.477 | 0.509 | 0.449 | 0.425 | 50.0 | 2.5 |
-| Kit sample doctor | **0.271** [0.231, 0.312] | 42.0 | **0.261** [0.192, 0.336] | 35.9 | 0.271 | 0.345 | 0.284 | 0.291 | 46.0 | 6.1 |
-| MediQ-style | **0.240** [0.202, 0.278] | 38.1 | **0.218** [0.150, 0.292] | 31.3 | 0.245 | 0.302 | 0.176 (n = 300) | — | 40.6 | 7.0 |
-| Strengthened free doctor | **0.221** [0.184, 0.258] | 36.5 | **0.229** [0.161, 0.300] | 32.3 | 0.229 | 0.294 | 0.232 | 0.195 | 49.2 | 7.6 |
-| Bank doctor (LLM + question bank) | **0.218** [0.182, 0.255] | 35.4 | **0.199** [0.135, 0.269] | 31.8 | 0.227 | 0.301 | 0.200 | 0.201 | 41.7 | 2.9 |
-| AgentClinic-style | **0.179** [0.145, 0.214] | 28.4 | **0.217** [0.145, 0.295] | 28.8 | 0.193 | 0.253 | 0.214 | 0.206 | 41.8 | 12.0 |
-| No questions (floor) | **0.106** [0.079, 0.134] | 19.9 | **0.059** [0.029, 0.097] | 12.1 | 0.112 | 0.134 | 0.089 | 0.053 | 0.0 | — |
+| GRACE | **0.468** [0.428, 0.508] | 79.8 | **0.453** [0.384, 0.525] | 78.3 | 0.463 | 0.484 | 0.517 | 0.477 | 50.0 | 2.5 |
+| Kit sample doctor | **0.277** [0.236, 0.320] | 39.5 | **0.278** [0.206, 0.353] | 39.4 | 0.277 | 0.284 | 0.367 | 0.320 | 46.6 | 6.2 |
+| MediQ-style | **0.230** [0.193, 0.268] | 36.7 | **0.212** [0.150, 0.278] | 33.8 | 0.224 | 0.243 | 0.302 | 0.258 | 49.9 | 6.7 |
+| AgentClinic-style | **0.221** [0.183, 0.260] | 32.9 | **0.216** [0.148, 0.287] | 31.3 | 0.219 | 0.222 | 0.306 | 0.260 | 42.5 | 12.4 |
+| Strengthened free doctor | **0.216** [0.179, 0.254] | 33.7 | **0.222** [0.152, 0.297] | 31.8 | 0.218 | 0.225 | 0.296 | 0.284 | 49.1 | 7.5 |
+| Bank doctor (LLM + question bank) | **0.194** [0.160, 0.230] | 31.5 | **0.213** [0.151, 0.281] | 34.3 | 0.201 | 0.202 | 0.271 | 0.259 | 46.1 | 2.7 |
+| No questions (floor) | **0.101** [0.075, 0.128] | 19.3 | **0.066** [0.032, 0.107] | 14.6 | 0.088 | 0.107 | 0.127 | 0.087 | 0.0 | — |
 
-`test_seen` n = 362; `test_unseen` n = 198; `dev` n = 1152. Ranked by `test_seen` strict MRR@30 (primary). 95% CI: bootstrap over diseases. Run: bench-l4, the maintainers' leaderboard run (first of its two pre-registered test openings: GRACE against the baseline agents), scorer version d505b84563afb174; simulator Gemma 4 26B-A4B-it, AWQ 4-bit, simulator r10L-2. All agents were run on the same profiles with the same simulator, budget (50 questions) and LLM. MediQ-style was run on a pre-registered hash-stratified subset of `dev` (its `dev` cell is the mean over that subset); every other agent covers every profile, and a profile without a final list scores 0. Mean questions and patient fallback are over all interviews of the run (fallback for the kit sample doctor: test splits). `dev` and ViOSCE-Lite are development numbers; the leaderboard is the test columns.
+`test_seen` n = 362; `test_unseen` n = 198; all test n = 560. Ranked by `test_seen` strict MRR@30 (primary); the order is the same on all test profiles. 95% CI: bootstrap over diseases. Run: bench-l4r, the maintainers' re-run of the seven leaderboard agents on release 1.4.0 (agents, configurations and analysis registered before the run; test splits scored once), scorer version d505b84563afb174; simulator Gemma 4 26B-A4B-it, AWQ 4-bit, simulator r10L-2. All agents were run in one batch on the same profiles with the same simulator, budget (50 questions) and LLM. Intention-to-treat: every profile counts, and a profile without a final list scores 0 (profiles without a final list, of 560: Kit sample doctor 1, MediQ-style 1). Mean questions and patient fallback are over all test interviews of the run.
+
+| GRACE minus … | `test_seen` [95% CI] | `test_unseen` [95% CI] | all test [95% CI] |
+|---|---|---|---|
+| Kit sample doctor | +0.191 [0.151, 0.230] | +0.175 [0.103, 0.246] | +0.185 [0.149, 0.220] |
+| MediQ-style | +0.238 [0.195, 0.280] | +0.241 [0.173, 0.311] | +0.239 [0.203, 0.276] |
+| AgentClinic-style | +0.247 [0.202, 0.293] | +0.237 [0.167, 0.310] | +0.243 [0.206, 0.282] |
+| Strengthened free doctor | +0.252 [0.208, 0.295] | +0.231 [0.156, 0.304] | +0.244 [0.206, 0.283] |
+| Bank doctor (LLM + question bank) | +0.274 [0.229, 0.319] | +0.240 [0.164, 0.313] | +0.262 [0.223, 0.300] |
+| No questions (floor) — outside the Holm family | +0.367 [0.325, 0.409] | +0.387 [0.318, 0.458] | +0.374 [0.339, 0.411] |
+
+Strict MRR@30, paired by profile; 95% CI by bootstrap over gold diseases (10,000 resamples). GRACE is higher than each of the five baselines on every block after Holm correction over the five baselines (adjusted p < 1e-4 in every comparison; the bootstrap resolves p down to 1e-4).
+
+**Development reference**, not part of the leaderboard: `dev` and ViOSCE-Lite numbers from the bench-l4 preview run on the resources released as 0.12, before the physician validation.
+
+| agent | `dev` strict MRR@30 (n = 1,152) | ViOSCE-Lite strict MRR@30 |
+|---|---|---|
+| GRACE | 0.449 | 0.425 |
+| Kit sample doctor | 0.284 | 0.291 |
+| MediQ-style | 0.176 (n = 300) | — |
+| AgentClinic-style | 0.214 | 0.206 |
+| Strengthened free doctor | 0.232 | 0.195 |
+| Bank doctor (LLM + question bank) | 0.200 | 0.201 |
+| No questions (floor) | 0.089 | 0.053 |
+
+MediQ-style was run on a pre-registered hash-stratified subset of `dev`; every other agent covers every `dev` profile. `leaderboard/dev_per_case.jsonl` (per-profile `dev` scores, used by `viosce compare`) comes from the same run.
 
 **Checks on GRACE's lead.** GRACE is the author's own method and asks from the ViOSCE question bank, which the profiles were written against. Its lead was therefore checked four ways (strict MRR@30; on the held-out splits, aggregate numbers only):
-- *The bank without GRACE's reasoning.* The Bank doctor asks from the same bank with the same LLM. It scored within or below the range of the four free-form agents (0.218 against 0.179–0.271 on `test_seen`, 0.199 against 0.217–0.261 on `test_unseen`), so asking from the bank did not by itself raise the score; GRACE leads it by +0.24 and +0.23.
-- *The simulator's fallback path.* Restricted to cases where a baseline's fallback rate was at most GRACE's on the same case, GRACE's lead remained +0.21 to +0.32 (`test_seen`) and +0.15 to +0.26 (`test_unseen`), every 95% CI above 0 (lowest lower bound 0.008); fallback rate is not correlated with per-case reciprocal rank (|Spearman ρ| ≤ 0.07).
-- *Diagnoses in the agents' own words.* The free-form baselines and the Bank doctor end by choosing 30 catalog entries, the Kit sample doctor by matching at most 10 names. In a pre-registered replay of the locked interviews of these five baselines, each wrote up to 30 diagnoses in its own words, mapped to catalog entries afterwards; GRACE's lead was then +0.109 to +0.142 (`test_seen`) and +0.104 to +0.142 (`test_unseen`), every 95% CI above 0, with any case for which a baseline returned no list counted as correct at rank 1.
-- *Re-running GRACE.* From the gated [GRACE reference](https://huggingface.co/nghiaump/GRACE-reference) files, GRACE's learned encoders rebuilt on a CPU return the same 30 candidates on all 1,150 `dev` records with a ranked list, and the public scorer gives GRACE 0.449 strict MRR@30 on `dev`, within 0.0001 of the leaderboard value. The [ViOSCE Playground](https://huggingface.co/spaces/nghiaump/ViOSCE-playground) shows GRACE's interview and accumulated record on the `dev` patients.
+- *The bank without GRACE's reasoning.* The Bank doctor asks from the same bank with the same LLM. It scored within or below the range of the four other question-asking baselines (0.194 against 0.216–0.277 on `test_seen`, 0.213 against 0.212–0.278 on `test_unseen`), so asking from the bank did not by itself raise the score; GRACE leads it by +0.27 and +0.24.
+- *The simulator's fallback path.* In the preview run (resources released as 0.12, pre-registered analysis), restricted to cases where a baseline's fallback rate was at most GRACE's on the same case, GRACE's lead remained +0.21 to +0.32 (`test_seen`) and +0.15 to +0.26 (`test_unseen`), every 95% CI above 0 (lowest lower bound 0.008); fallback rate is not correlated with per-case reciprocal rank (|Spearman ρ| ≤ 0.07).
+- *Diagnoses in the agents' own words.* The free-form baselines and the Bank doctor end by choosing 30 catalog entries, the Kit sample doctor by matching at most 10 names. In a pre-registered replay of the locked preview-run interviews of these five baselines, each wrote up to 30 diagnoses in its own words, mapped to catalog entries afterwards; GRACE's lead was then +0.109 to +0.142 (`test_seen`) and +0.104 to +0.142 (`test_unseen`), every 95% CI above 0, with any case for which a baseline returned no list counted as correct at rank 1.
+- *Re-running GRACE.* From the gated [GRACE reference](https://huggingface.co/nghiaump/GRACE-reference) files, GRACE's learned encoders rebuilt on a CPU return the same 30 candidates on all 1,150 `dev` records with a ranked list, and the public scorer gives GRACE 0.449 strict MRR@30 on `dev`, within 0.0001 of its `dev` reference value. The [ViOSCE Playground](https://huggingface.co/spaces/nghiaump/ViOSCE-playground) shows GRACE's interview and accumulated record on the `dev` patients.
 
 GRACE was not tuned on ViOSCE: its configuration was fixed on the author's own development data, and the agents, configurations and analysis were registered before the test splits were opened. Independent checks: GRACE's `dev` row can be checked from the GRACE reference files (the runner for GRACE's live interviews is not yet released); the kit, scorer, `dev` profiles and per-case `dev` results (`leaderboard/dev_per_case.jsonl`) are public; the official patient is hosted (no GPU needed, see the [Playground](https://huggingface.co/spaces/nghiaump/ViOSCE-playground)), so anyone can run the Kit sample doctor, the floor or their own agent on the same patients; and the held-out splits are run for any team on request (see *Submitting results* below). Re-runs by others are welcome in [Discussions](https://github.com/nghiaump/ViOSCE/discussions).
 
@@ -107,7 +132,7 @@ patient fallback rates and the known simulator limitations are in the [dataset c
   title  = {ViOSCE: Vietnamese Outpatient Simulated Clinical Encounters, a Benchmark for Interactive History-Taking and Diagnosis},
   author = {Nguyen, Dai-Nghia},
   year   = {2026},
-  note   = {Version 1.4.0},
+  note   = {Version 1.5.0},
   doi    = {10.5281/zenodo.24672205},
   url    = {https://huggingface.co/datasets/nghiaump/ViOSCE}
 }

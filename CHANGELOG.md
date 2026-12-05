@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.5.0 — 2026-12-05
+- Leaderboard: official numbers. The seven leaderboard agents were re-run in one batch on release 1.4.0, the validation freeze (disease and symptom catalogs and question bank validated by physicians), on the 560 held-out profiles (`test_seen` 362, `test_unseen` 198). Agents, configurations and analysis were registered before the run, and the test splits were scored once with the unchanged scorer. These numbers replace the preview numbers, which came from the maintainers' runs on the resources released as 0.12, before the validation.
+- GRACE is higher than each of the five baselines on `test_seen`, `test_unseen` and all test profiles after Holm correction (strict MRR@30, paired bootstrap over diseases); the full table adds an all-test column, lenient scores on both splits and the paired differences.
+- `dev` and ViOSCE-Lite: the development reference from the preview run, now in a separate table; `leaderboard/dev_per_case.jsonl` is unchanged.
+- Data, profiles (public and held-out), scorer and simulator (r10L-2) are identical to 1.0.0 through 1.4.0.
+- Kit 1.5.0: version numbers only; pins, simulator and scorer unchanged.
+- Authorship manifest (SHA-256 of every data, profile — including the held-out splits —, code and authoring-record file of this release, independently timestamped): `d7642ed273f51b7b954b0e73ab5507fe236232647b15173e44a7a10efdfa37af`.
+- Superseded preview leaderboard (strict MRR@30; runs on the 0.12 resources), kept for reference. A difference between a preview row and the official row combines run-to-run variation with the effect of the validated release; it is not a test of either.
+
+  | agent | `test_seen` | `test_unseen` |
+  |---|---|---|
+  | GRACE | 0.460 | 0.428 |
+  | Kit sample doctor | 0.271 | 0.261 |
+  | MediQ-style | 0.240 | 0.218 |
+  | Strengthened free doctor | 0.221 | 0.229 |
+  | Bank doctor (LLM + question bank) | 0.218 | 0.199 |
+  | AgentClinic-style | 0.179 | 0.217 |
+  | No questions (floor) | 0.106 | 0.059 |
+
 ## 1.4.0 — 2026-12-04
 - Validation freeze: this version is the fixed reference for re-running results on the physician-validated catalog and question bank. It includes every physician review received by the freeze (2026-12-04, 12:00 UTC+7); reviews received later go into a later version, with a note on what changed.
 - Data, profiles (public and held-out), scorer, simulator (r10L-2) and leaderboard numbers are identical to 1.0.0 through 1.3.3: the reviews received by the freeze were already applied in 1.0.0.
