@@ -13,9 +13,9 @@ Code: Apache-2.0 (`LICENSE`). Data: CC BY 4.0 with an ICD-11 exception (`DATA_LI
 
 | version | value |
 |---|---|
-| kit | 1.5.0 |
+| kit | 1.5.1 |
 | patient simulator | r10L-2 (r10L-1 + the 15 symptoms added in catalog 1.1.0) |
-| dataset | 1.5.0 (data files identical to 1.0.0; sha256 of the files the kit reads are pinned in `src/viosce/version.py`) |
+| dataset | 1.5.1 (data files identical to 1.0.0; sha256 of the files the kit reads are pinned in `src/viosce/version.py`) |
 | patient guard | v3, experimental, off by default (§10) |
 
 ## 1. Install
@@ -61,7 +61,8 @@ viosce run --doctor llm --subset lite --patient-hosted \
   --out runs/my-agent --concurrency 4
 ```
 Runs that use it are official. Each key has a few concurrent calls and a daily token budget (shown on the Space); the endpoint accepts only the
-simulator's requests. Request contents are not stored.
+simulator's requests. An identical request (temperature 0) gets the same answer: the endpoint keeps each patient answer under a one-way hash of the
+request. Your doctor's questions, the prompts and IP addresses are not stored.
 The same Space also has a play mode (ViOSCE ≥ 1.2.0): interview a `dev` patient yourself in the browser, submit up to 30 diagnoses and compare your rank
 with the leaderboard agents on that case. Nothing to install.
 

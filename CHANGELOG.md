@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.1 — 2026-12-07
+- Hosted patient (ViOSCE Playground endpoint): an identical request now always gets the same answer. The endpoint keeps the first patient answer to each request at temperature 0, under a one-way hash of the request and the patient version, and returns it for later identical requests, also while the patient model is paused; such repeats do not count against the daily budget. Prompts, your doctor's questions, keys and IP addresses are not stored.
+- Data, profiles (public and held-out), scorer, simulator (r10L-2) and leaderboard numbers are identical to 1.0.0 through 1.5.0.
+- Kit 1.5.1: version numbers and the same privacy note in the README; pins, simulator and scorer unchanged.
+- Authorship manifest (SHA-256 of every data, profile — including the held-out splits —, code and authoring-record file of this release, independently timestamped): `4f43f6a398465798e9f762d9c2127967b37a13b3bccaaf290c113763c92063a3`.
+
 ## 1.5.0 — 2026-12-05
 - Leaderboard: official numbers. The seven leaderboard agents were re-run in one batch on release 1.4.0, the validation freeze (disease and symptom catalogs and question bank validated by physicians), on the 560 held-out profiles (`test_seen` 362, `test_unseen` 198). Agents, configurations and analysis were registered before the run, and the test splits were scored once with the unchanged scorer. These numbers replace the preview numbers, which came from the maintainers' runs on the resources released as 0.12, before the validation.
 - GRACE is higher than each of the five baselines on `test_seen`, `test_unseen` and all test profiles after Holm correction (strict MRR@30, paired bootstrap over diseases); the full table adds an all-test column, lenient scores on both splits and the paired differences.

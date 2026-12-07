@@ -1,9 +1,9 @@
 """Three separate versions (dataset · patient simulator · kit). Changing a patient prompt, the routing code, the simulator data tables or the patient
 model is a new SIMULATOR_VERSION; results obtained with different simulator versions are not comparable."""
 
-KIT_VERSION = "1.5.0"
+KIT_VERSION = "1.5.1"
 SIMULATOR_VERSION = "r10L-2"
-DATASET_VERSION = "1.5.0"                             # the dataset release that carries this kit; data files identical to 1.0.0 (same pins below); 1.2.0 adds play mode on the Playground, 1.2.1 fixes its sign-in, 1.3.0 adds GRACE's reference result after each game, 1.3.1 documents the checks on GRACE's lead, 1.3.2 corrects their wording, 1.3.3 states the sources precisely, 1.4.0 is the validation freeze (2026-12-04), 1.5.0 publishes the official leaderboard run on 1.4.0
+DATASET_VERSION = "1.5.1"                             # the dataset release that carries this kit; data files identical to 1.0.0 (same pins below); 1.2.0 adds play mode on the Playground, 1.2.1 fixes its sign-in, 1.3.0 adds GRACE's reference result after each game, 1.3.1 documents the checks on GRACE's lead, 1.3.2 corrects their wording, 1.3.3 states the sources precisely, 1.4.0 is the validation freeze (2026-12-04), 1.5.0 publishes the official leaderboard run on 1.4.0, 1.5.1 makes the hosted patient return the same answer to an identical request
 DATASET_REPO = "nghiaump/ViOSCE"
 
 # sha256 of the dataset files the kit reads (from the dataset's SHA256SUMS). A mismatch is reported by `viosce check`; runs on a different
