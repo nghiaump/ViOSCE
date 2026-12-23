@@ -24,6 +24,7 @@ from .data import read_jsonl
 from .env import canonical
 from .llm import InfraError
 from .patient.sim import SimulatedPatient
+from .version import SIMULATOR_VERSION
 
 GATE = 0.99
 
@@ -42,7 +43,7 @@ def decision_key(row: dict) -> str:
     return canonical([r.get("items"), r.get("slots"), r.get("by"), d.get("polarity"), d.get("basis")])
 
 
-def replay(replay_path: str, ds, client, out_path: str, variant: str = "default", concurrency: int = 4) -> dict:
+def replay(replay_path: str, ds, client, out_path: str, variant: str = "default", concurrency: int = 4, simulator: str | None = None) -> dict:
     convs = read_jsonl(Path(replay_path))
     lock, rows = threading.Lock(), []
     # Resume: each finished conversation is appended to <out>.partial as one line {"idx", "rows"}; a rerun skips conversations already there
@@ -64,7 +65,7 @@ def replay(replay_path: str, ds, client, out_path: str, variant: str = "default"
         if i0 in done:
             return
         pid, fam = c["profile_id"], c.get("family", "")
-        sp = SimulatedPatient(ds.patient_view(pid), client.child(), ds.forbidden(pid), variant)
+        sp = SimulatedPatient(ds.patient_view(pid), client.child(), ds.forbidden(pid), variant, **({"simulator": simulator} if simulator else {}))
         out = []
         for i, q in enumerate(c["questions"], 1):
             try:
@@ -82,7 +83,7 @@ def replay(replay_path: str, ds, client, out_path: str, variant: str = "default"
     fp.close()
     rows.sort(key=lambda r: (r["family"], r["profile_id"], r["turn"]))
     Path(out_path).write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
-    return {"conversations": len(convs), "turns": len(rows), "errors": sum(1 for r in rows if r["error"]), "out": str(out_path)}
+    return {"conversations": len(convs), "turns": len(rows), "errors": sum(1 for r in rows if r["error"]), "out": str(out_path), "simulator": simulator or SIMULATOR_VERSION}
 
 
 def diff(ref_path: str, kit_path: str, show: int = 20) -> dict:

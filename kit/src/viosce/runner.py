@@ -80,14 +80,15 @@ def probe_patient_model(client) -> dict:
 class Runner:
     def __init__(self, dataset, doctor_factory, patient_client, doctor_client=None, *, out_dir: str, run_config: dict, budget: int = MAX_QUESTIONS,
                  guard=None, signer=None, variant: str = "default", demographics_preamble: bool = False, seed: int = 0, endpoints: dict | None = None,
-                 patient_guard: str | None = None):
+                 patient_guard: str | None = None, simulator: str | None = None):
         if patient_guard not in (None, "off", "v3"):
             raise ValueError(f"patient_guard must be off or v3, got {patient_guard!r}")
         self.patient_guard = None if patient_guard in (None, "off") else patient_guard
         self.ds, self.mk_doctor, self.pc, self.dc = dataset, doctor_factory, patient_client, doctor_client
         self.out, self.budget, self.guard, self.signer, self.variant = Path(out_dir), budget, guard, signer, variant
         self.demo, self.seed, self.endpoints = demographics_preamble, seed, endpoints or {}
-        self.cfg = {"kit_version": KIT_VERSION, "simulator_version": SIMULATOR_VERSION, "simulator_variant": variant,
+        self.simulator = simulator or SIMULATOR_VERSION      # 2.0.0-rc (16/12): người bệnh cert-1 chọn bằng --simulator; mặc định giữ ⇒ băm cấu hình lượt cũ không đổi
+        self.cfg = {"kit_version": KIT_VERSION, "simulator_version": self.simulator, "simulator_variant": variant,
                     "dataset_version": DATASET_VERSION, "dataset_files_ok": dataset.is_official(), "split": dataset.split, "budget": budget,
                     "demographics_preamble": demographics_preamble, "seed": seed, "guard": getattr(guard, "__name__", None) if guard else "pass",
                     **run_config}
@@ -100,6 +101,8 @@ class Runner:
         r = []
         if not self.cfg["dataset_files_ok"]:
             r.append("dataset files differ from the pinned snapshot")
+        if self.simulator != SIMULATOR_VERSION:
+            r.append(f"simulator {self.simulator}")
         if self.variant != OFFICIAL_PATIENT["simulator_variant"]:
             r.append(f"simulator variant {self.variant}")
         if self.budget != MAX_QUESTIONS:
@@ -126,7 +129,7 @@ class Runner:
             raise SystemExit(f"refusing to resume {self.out}: config hash {old.get('config_hash')} ≠ {self.hash}; changed: {json.dumps(diff, ensure_ascii=False)[:600]}"
                              "\nUse a new --out directory.")
         ids = list(dict.fromkeys((old or {}).get("case_ids", []) + list(case_ids)))
-        m = {"kit_version": KIT_VERSION, "simulator_version": SIMULATOR_VERSION, "dataset_version": DATASET_VERSION, "config_hash": self.hash,
+        m = {"kit_version": KIT_VERSION, "simulator_version": self.simulator, "dataset_version": DATASET_VERSION, "config_hash": self.hash,
              "track": run_track(self.cfg), "patient_guard": self.cfg.get("patient_guard", "off"),
              "config": self.cfg, "patient": {**(self.cfg.get("patient") or {}), "served": probe, "official": OFFICIAL_PATIENT},
              "doctor": self.cfg.get("doctor"), "endpoints": self.endpoints, "case_ids": ids,
@@ -145,7 +148,8 @@ class Runner:
         pc = self.pc.child()
         dc = self.dc.child() if self.dc is not None else None
         doctor = self.mk_doctor(dc)
-        env = ViOSCEEnv(self.ds, pc, self.budget, self.guard, self.signer, self.variant, self.hash, self.demo, patient_guard=self.patient_guard)
+        env = ViOSCEEnv(self.ds, pc, self.budget, self.guard, self.signer, self.variant, self.hash, self.demo, patient_guard=self.patient_guard,
+                        simulator=self.simulator)
         t0, rec, protocol_violations = time.time(), None, 0
         try:
             obs, _ = env.reset(seed=self.seed, options={"profile_id": pid})

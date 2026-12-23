@@ -9,7 +9,7 @@ The ViOSCE data is not part of that licence. The dataset (https://huggingface.co
 terms apply to the files of this repository that are derived from the dataset:
 
 * `leaderboard/leaderboard.json` and `leaderboard/dev_per_case.jsonl` (published scores);
-* `kit/src/viosce/patient/data/sim_r10L-*.json` (symptom-linking keys, symptom synonyms, lay-term list and tone map used by the patient simulator).
+* the JSON files in `kit/src/viosce/patient/data/` (symptom-linking keys, symptom synonyms, lay-term list, tone map and diacritics table used by the patient simulator).
 
 Access to the patient profiles requires accepting the dataset's access conditions on the Hugging Face Hub (not for clinical decisions; do not
 redistribute profiles without the canary string; do not train on the profiles and then report scores; cite the benchmark).

@@ -25,9 +25,13 @@ PATIENT_KEYS = ("profile_id", "schema", "split", "world", "persona", "opening", 
 DATA_DIR = Path(__file__).resolve().parent / "data"
 
 
+#: Simulator versions whose engine is a layer on another version's data tables (same linker / cores / synonyms; the layer changes code only).
+DATA_OF = {"cert-1": "r10L-2", "cert-2": "r10L-2"}
+
+
 @lru_cache(maxsize=4)
 def sim_data(version: str = SIMULATOR_VERSION) -> dict:
-    return json.loads((DATA_DIR / f"sim_{version}.json").read_text(encoding="utf-8"))
+    return json.loads((DATA_DIR / f"sim_{DATA_OF.get(version, version)}.json").read_text(encoding="utf-8"))
 
 
 _CTX: dict = {}
@@ -38,6 +42,23 @@ def context(variant: str = "default", version: str = SIMULATOR_VERSION) -> E.Ctx
     if k not in _CTX:
         _CTX[k] = E.Ctx(sim_data(version), variant)
     return _CTX[k]
+
+
+_PC: dict = {}
+
+
+def patient_class(variant: str = "default", version: str = SIMULATOR_VERSION):
+    """Engine class for a simulator version: r10L-* ⇒ `engine.Patient`; cert-1 ⇒ the certified layer (`cert.patient_class`: r10L-3 + closed answers
+    written by code, the LLM only chooses from closed lists); cert-2 ⇒ cert-1 + the ledger layer (questions about medicines, family history and
+    allergies are recognised and answered by code, no LLM call)."""
+    if version not in ("cert-1", "cert-2"):
+        return E.Patient
+    k = (version, variant)
+    if k not in _PC:
+        from . import cert, cert2
+        layer = cert2 if version == "cert-2" else cert
+        _PC[k] = layer.patient_class(E, cert.build_near(context(variant, version)), cert.PARTS_C9)
+    return _PC[k]
 
 
 def patient_view(profile: dict) -> dict:
@@ -124,11 +145,11 @@ def guard_record(g: dict) -> dict:
 
 
 class SimulatedPatient:
-    def __init__(self, profile_view: dict, llm_client, forbidden: list | None = None, variant: str = "default"):
+    def __init__(self, profile_view: dict, llm_client, forbidden: list | None = None, variant: str = "default", simulator: str = SIMULATOR_VERSION):
         assert "key" not in profile_view, "the patient must not receive the gold key"
         self.view = profile_view
         self.llm = PatientLLM(llm_client)
-        self.pt = E.Patient(profile_view, context(variant), self.llm, log=[], forbidden=forbidden or [])
+        self.pt = patient_class(variant, simulator)(profile_view, context(variant, simulator), self.llm, log=[], forbidden=forbidden or [])
         self.table = {it["item_id"]: it for it in profile_view["items"]}
         self.present = {i for i, it in self.table.items() if it.get("present")}
         self.disclosed: set = set()
@@ -169,7 +190,7 @@ class SimulatedPatient:
         if d.get("polarity") == "no":
             c["closed_world_no" if d.get("world_rule") else "item_no"] += 1
         ids = {b[0] for b in d.get("basis") or [] if b and b[0] in self.table}
-        if d.get("polarity") == "yes":
+        if d.get("polarity") == "yes" or d.get("cert") == "ledger2":              # the ledger layer reads whole items aloud (polarity "value")
             self.disclosed |= ids
         dec = decision_record(d)
         gd = row.get("guard")

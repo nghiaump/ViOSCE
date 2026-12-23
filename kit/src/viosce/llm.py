@@ -45,7 +45,7 @@ class RoleConfig:
 
 
 class Usage:
-    FIELDS = ("calls", "prompt_tokens", "completion_tokens", "truncated", "dropped", "retries", "infra_errors", "constraint_ignored")
+    FIELDS = ("calls", "prompt_tokens", "completion_tokens", "truncated", "dropped", "retries", "infra_errors", "constraint_ignored", "memo_hits")
 
     def __init__(self):
         self.lock = threading.Lock()

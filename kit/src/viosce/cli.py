@@ -63,8 +63,12 @@ def cmd_check(a) -> int:
         c = _role(a, "patient")
         rep["patient_endpoint"] = probe_patient_model(c)
         try:
-            got = c.choose("Chọn mã 1.\n0. không\n1. có\nMã:", ["0", "1"])
-            rep["patient_endpoint"]["choice_probe"] = {"answer": got, "mode": c.choice_mode, "constrained": c.choice_mode == "structured_outputs"}
+            # The prompt invites the free answer "1"; the allowed labels are two codes that no free answer contains. A label in the reply therefore proves
+            # that the server enforces the constraint; a server that silently ignores the field returns "1" (out of the list). The hosted patient only
+            # accepts labels listed in the prompt and is known to enforce them, so it gets the plain form.
+            labels = ["0", "1"] if a.patient_base_url.rstrip("/") == HOSTED_PATIENT["base_url"] else ["QX", "ZK"]
+            got = c.choose("Chọn mã 1.\n0. không\n1. có\nMã:", labels)
+            rep["patient_endpoint"]["choice_probe"] = {"answer": got, "mode": c.choice_mode, "constrained": c.choice_mode == "structured_outputs" and got in labels}
         except Exception as e:  # noqa: BLE001
             rep["patient_endpoint"]["choice_probe"] = {"error": f"{type(e).__name__}: {e}"[:300]}
         rep["patient_endpoint"]["official"] = rep["patient_endpoint"].get("root") == OFFICIAL_PATIENT["model_repo"] and \
@@ -75,7 +79,7 @@ def cmd_check(a) -> int:
 
 
 def _doctor_factory(a, ds):
-    from .agents import LLMDoctor, NoQuestionDoctor, RandomDoctor
+    from .agents import BankDoctor, LLMDoctor, NoQuestionDoctor, RandomDoctor
     from .agents.names import NameResolver
     if a.doctor == "random":
         bank, dis = ds.question_bank(), ds.diseases()
@@ -86,6 +90,9 @@ def _doctor_factory(a, ds):
     res = NameResolver(ds.diseases(), ds.disease_names())
     if a.doctor == "no-question":
         return (lambda c: NoQuestionDoctor(c, res)), dc
+    if a.doctor == "bank":
+        bank = ds.question_bank()
+        return (lambda c: BankDoctor(c, res, bank, decide_tokens=a.doctor_decide_tokens)), dc
     return (lambda c: LLMDoctor(c, res, ask_tokens=a.doctor_ask_tokens, decide_tokens=a.doctor_decide_tokens)), dc
 
 
@@ -110,15 +117,40 @@ def cmd_run(a) -> int:
     dcfg = mk(dc).config()
     endpoints = {"patient": a.patient_base_url, "doctor": a.doctor_base_url}
     r = Runner(ds, mk, pc, dc, out_dir=a.out, run_config={"patient": pcfg, "doctor": dcfg}, budget=a.budget, variant=a.variant,
-               demographics_preamble=a.demographics_preamble, seed=a.seed, endpoints=endpoints, patient_guard=a.guard)
+               demographics_preamble=a.demographics_preamble, seed=a.seed, endpoints=endpoints, patient_guard=a.guard, simulator=a.simulator)
     if a.dry_run:
         from .runner import run_track
         _p({"dry_run": True, "cases": len(ids), "first_cases": ids[:5], "config_hash": r.hash, "track": run_track(r.cfg), "config": r.cfg,
             "endpoints": endpoints, "out": a.out})
         return 0
     probe = None if pcfg.get("offline") else probe_patient_model(pc)
-    _p(r.run(ids, a.concurrency, probe))
+    if a.no_patient_memo:
+        _p(r.run(ids, a.concurrency, probe))
+        return 0
+    from .memo import Memo, MemoClient
+    meta = {"simulator": r.simulator, "patient_model": (probe or {}).get("root") or pcfg.get("offline")}
+    shipped = Path(ds.root) / "simulator" / f"memo_{r.simulator}.jsonl.gz"        # answers recorded by the maintainers (2.0.0+), if this snapshot has them
+    official = (probe or {}).get("root") == OFFICIAL_PATIENT["model_repo"]
+    memo = Memo(Path(a.out) / "patient_memo.jsonl", [*([shipped] if official and shipped.exists() else []), *a.patient_memo], meta)
+    r.pc = MemoClient(pc, memo)
+    rep = r.run(ids, a.concurrency, probe)
+    mp = Path(a.out) / "run.json"
+    m = json.loads(mp.read_text(encoding="utf-8"))
+    m["patient_memo"] = memo.stats()
+    mp.write_text(json.dumps(m, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    _p({**rep, "patient_memo": memo.stats()})
     return 0
+
+
+def cmd_replay(a) -> int:
+    from .data import load_dataset
+    from .memo import replay_run
+    man = json.loads((Path(a.run_dir) / "run.json").read_text(encoding="utf-8"))
+    ds = load_dataset(a.data, man["config"]["split"])
+    shipped = Path(ds.root) / "simulator" / f"memo_{man['simulator_version']}.jsonl.gz"
+    rep = replay_run(a.run_dir, ds, [*([shipped] if shipped.exists() else []), *a.patient_memo], a.concurrency)
+    _p(rep)
+    return 0 if rep["byte_identical"] else 1
 
 
 def cmd_score(a) -> int:
@@ -162,7 +194,7 @@ def cmd_fidelity(a) -> int:
     from .data import load_dataset
     ds = load_dataset(a.data, "dev")
     pc, _ = _patient_client(a)
-    _p(F.replay(a.replay, ds, pc, a.out, a.variant, a.concurrency))
+    _p(F.replay(a.replay, ds, pc, a.out, a.variant, a.concurrency, a.simulator))
     return 0
 
 
@@ -219,7 +251,7 @@ def main(argv=None) -> int:
     sp = sub.add_parser("run", help="run a doctor agent against the simulated patients")
     common(sp)
     sp.add_argument("--split", default="dev")
-    sp.add_argument("--doctor", choices=["llm", "random", "no-question"], default="llm")
+    sp.add_argument("--doctor", choices=["llm", "bank", "random", "no-question"], default="llm")
     _add_role(sp, "doctor")
     _add_role(sp, "patient")
     sp.add_argument("--patient-offline", choices=["scripted", "hash"], default=None, help="offline patient LLM (smoke tests only; run is 'custom')")
@@ -227,7 +259,7 @@ def main(argv=None) -> int:
     sp.add_argument("--limit", type=int, default=None)
     sp.add_argument("--order", default="sorted", help='"sorted" or "sha256:<salt>" (fixed pseudo-random subset)')
     sp.add_argument("--ids-file", default=None)
-    sp.add_argument("--subset", choices=["full", "lite"], default="full", help="lite = ViOSCE-Lite, a fixed 100-profile subset of dev (100 of 1,152 profiles, about 1/11 of the run time)")
+    sp.add_argument("--subset", choices=["full", "lite"], default="full", help="lite = ViOSCE-Lite, a fixed 100-profile subset of dev")
     sp.add_argument("--concurrency", type=int, default=4)
     sp.add_argument("--seed", type=int, default=0)
     sp.add_argument("--budget", type=int, default=MAX_QUESTIONS, help=argparse.SUPPRESS)
@@ -236,7 +268,19 @@ def main(argv=None) -> int:
     sp.add_argument("--guard", choices=["off", "v3"], default="off",
                     help="patient-side anti-cheat layer (experimental; default off, recommended on). A guarded run is labelled 'guarded (experimental)'")
     sp.add_argument("--dry-run", action="store_true")
+    sp.add_argument("--simulator", choices=["r10L-2", "cert-1", "cert-2"], default=None,
+                    help="patient simulator version (default: the kit's official one; any other version makes the run 'custom')")
+    sp.add_argument("--patient-memo", action="append", default=[], metavar="FILE",
+                    help="extra read-only memo table (repeatable). Every run also writes its own table, OUT/patient_memo.jsonl")
+    sp.add_argument("--no-patient-memo", action="store_true", help="do not reuse or record the patient model's answers (the run cannot be replayed)")
     sp.set_defaults(fn=cmd_run, patient_temperature=0.0, patient_seed=None)
+
+    sp = sub.add_parser("replay", help="rebuild a finished run from its questions and memo, without a model, and check that every reply is byte-identical")
+    common(sp)
+    sp.add_argument("run_dir")
+    sp.add_argument("--patient-memo", action="append", default=[], metavar="FILE", help="extra memo table (repeatable)")
+    sp.add_argument("--concurrency", type=int, default=8)
+    sp.set_defaults(fn=cmd_replay)
 
     sp = sub.add_parser("score", help="score a run directory with the official scorer")
     common(sp)
@@ -260,6 +304,7 @@ def main(argv=None) -> int:
     r.add_argument("--out", required=True)
     r.add_argument("--variant", default="default")
     r.add_argument("--concurrency", type=int, default=8)
+    r.add_argument("--simulator", choices=["r10L-2", "cert-1", "cert-2"], default=None, help="simulator version to replay (default: the kit's SIMULATOR_VERSION)")
     r.set_defaults(fn=cmd_fidelity, patient_temperature=0.0, patient_seed=None)
     d = fs.add_parser("diff")
     d.add_argument("ref")

@@ -242,6 +242,29 @@ class KitSmoke(unittest.TestCase):
         self.assertEqual(qb.get("Q000001")["axis"], "onset")
         self.assertEqual(qb.list(symptom_id="S9999"), [])
 
+    def test_bank_doctor(self):
+        from viosce.agents import BankDoctor
+        from viosce.agents.bank_doctor import codes
+        from viosce.agents.names import NameResolver
+        from viosce.llm import HashClient, ScriptedClient
+        qb = self.ds.question_bank()
+        texts = {q["text_vi"]: q["question_id"] for q in qb.questions}
+        pid = self.ds.ids[0]
+        d = BankDoctor(HashClient(), NameResolver(self.ds.diseases(), self.ds.disease_names()), qb)
+        env = ViOSCEEnv(self.ds, ScriptedClient())
+        obs, _ = env.reset(options={"profile_id": pid})
+        d.reset(obs)
+        done, asked = False, []
+        while not done:
+            a = d.act(obs)
+            if hasattr(a, "text"):
+                asked.append(a)
+            obs, _, done, _, _ = env.step(a)
+        self.assertTrue(all(a.text in texts and a.source == f"bank:{texts[a.text]}" for a in asked))
+        self.assertEqual(len({a.source for a in asked}), len(asked))                       # never the same question twice
+        self.assertEqual(codes(12)[:2], ["01", "02"])
+        self.assertEqual(d.config()["name"], "bank")
+
     def test_cli_dry_run_and_smoke(self):
         out = self.tmp / "cli"
         env = {**os.environ, "PYTHONPATH": str(PKG.parent) + os.pathsep + os.environ.get("PYTHONPATH", "")}

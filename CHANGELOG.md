@@ -1,5 +1,32 @@
 # Changelog
 
+## 2.0.0 — 2026-12-23
+Major version: the default simulated patient, the public `dev` split and three field layouts change. Scores obtained with 1.x are not comparable with scores obtained with 2.0.0; report the simulator name with every score.
+
+**Simulated patient**
+- The default simulator is now **cert-2** (1.x: r10L-2). Code builds every answer from sentences stored in the profile; the language model only picks, from closed lists, which stored sentence answers the question.
+- Fixed: when a profile stored several statements on the same axis of a finding, only the last one could be spoken. All of them can now be spoken.
+- Medicines, allergies, family and past history, habits, occupation, age and impact on daily life are answered by table lookup, without the language model.
+- A question about the details of a symptom that the profile records as absent is answered "I do not have …" instead of "I am not sure". A question with two ideas gets an answer to the first one, and the patient names the part that is still open.
+- Questions typed without diacritics or in common shorthand are restored before they are read. An English medical term without a Vietnamese equivalent is met with a request for plainer words, not with a denial.
+- How reliable the patient is, measured on `dev` profiles whose interviews were not inspected during development: `simulator/SIMULATOR_CARD.md`. `viosce run --simulator r10L-2` reproduces the 1.x condition.
+
+**Data**
+- `dev`: 1,435 profiles (1.x: 1,152). The 283 new profiles cover presentations that were missing or rare, add patients with a background drug or food allergy, and are listed in `profiles/dev_metadata.jsonl` like the others. The ViOSCE-Lite ids are unchanged.
+- Question bank: 287 questions that were written as labels or carried an editor's note are now proper questions; the symptom link of 2,232 questions is corrected (`related_symptom_id`, filled by text matching in 1.x). Question ids and meanings are unchanged.
+- 150 profiles are corrected where the patient's statements disagreed with each other or with a finding recorded as absent, or were ambiguous (77 absent findings removed, 87 wordings changed). Diagnoses, credit sets and profile ids are unchanged.
+- `key.bank_answers`: 316 answers in 239 profiles that said "no" although the patient's statements say otherwise now point to the statement. The simulator never reads this field.
+- Held-out splits: the same 560 profiles, checked with the same automated procedure, which used no system's output or score. 149 profiles were corrected, 96 of them only in `key.bank_answers`; none was removed, and ids, diagnoses and credit sets are unchanged. Test scores of 2.0.0 are computed on the corrected version; the leaderboard of 1.x keeps the earlier one.
+- `age_band` in `profiles/dev_metadata.jsonl` now follows the age in the profile (12 rows differed).
+- Layout, **breaking**: `questions.points_to`, `key.bank_answers` and `key.separating` were objects with data-dependent keys; they are now lists of rows with fixed fields, so every table loads with one schema.
+- New: JSON Schemas (`schema/`), Croissant metadata with the Responsible AI fields (`croissant.json`), a datasheet (`DATASHEET.md`), the simulator card and quality statistics (`stats/`).
+
+**Kit and leaderboard**
+- Kit 2.0.0: cert-2 by default, `viosce replay` (rebuilds a run without a GPU from its record of simulator decisions), a sample doctor that asks only question-bank questions (`--doctor bank`).
+- The leaderboard rows were run on release 1.4.0 with simulator r10L-2 and are kept as they are. The scorer is unchanged.
+- New: reference results of the kit's own doctors with cert-2 on the held-out splits, `dev` and ViOSCE-Lite (dataset card), and their per-profile `dev` scores in `leaderboard/dev_per_case.jsonl`. The new field `simulator_version` names the patient of each row, and `viosce compare` uses only rows with the same patient as the run.
+- Corrected: the token use of the sample doctor and the patient stated in 1.x (19,400 and 15,500 prompt tokens per case) was too low. The run logs give about 62,500 and 35,800 with r10L-2; the card now states the counts for cert-2.
+
 ## 1.5.1 — 2026-12-07
 - Hosted patient (ViOSCE Playground endpoint): an identical request now always gets the same answer. The endpoint keeps the first patient answer to each request at temperature 0, under a one-way hash of the request and the patient version, and returns it for later identical requests, also while the patient model is paused; such repeats do not count against the daily budget. Prompts, your doctor's questions, keys and IP addresses are not stored.
 - Data, profiles (public and held-out), scorer, simulator (r10L-2) and leaderboard numbers are identical to 1.0.0 through 1.5.0.

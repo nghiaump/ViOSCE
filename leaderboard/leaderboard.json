@@ -14,7 +14,7 @@
    "dev",
    "lite"
   ],
-  "note": "development numbers, not part of the leaderboard; leaderboard/dev_per_case.jsonl comes from the same run"
+  "note": "development numbers, not part of the leaderboard; the rows of leaderboard/dev_per_case.jsonl with simulator_version r10L-2 come from the same run; the cert-2 rows are the kit's reference runs for 2.0.0"
  },
  "agents": [
   {

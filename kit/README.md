@@ -4,18 +4,19 @@ ViOSCE (*Vietnamese Outpatient Simulated Clinical Encounters*) is an interactive
 Vietnamese patient (at most 50 questions) and then submits a ranked list of at most 30 catalog diseases. This kit lets you **play** the `dev` split
 with your own LLM as the doctor:
 
-* a **standalone patient simulator** (version `r10L-2`) that calls any OpenAI-compatible server — no database, no internal code;
+* a **standalone patient simulator** (version `cert-2`) that calls any OpenAI-compatible server — no database, no internal code;
 * an **interview environment** (`reset` / `step`, Gymnasium-style) that enforces the protocol;
-* **sample agents**: a free-form LLM doctor, a random doctor and a "no-question" floor;
+* **sample agents**: a free-form LLM doctor, a question-bank LLM doctor (`--doctor bank`: it may only ask questions of the bank, word for word), a random
+  doctor and a "no-question" floor;
 * the **official scorer** (the dataset's `evaluate.py`), run directories that resume, and submission checks.
 
 Code: Apache-2.0 (`LICENSE`). Data: CC BY 4.0 with an ICD-11 exception (`DATA_LICENSE.md`, dataset card).
 
 | version | value |
 |---|---|
-| kit | 1.5.1 |
-| patient simulator | r10L-2 (r10L-1 + the 15 symptoms added in catalog 1.1.0) |
-| dataset | 1.5.1 (data files identical to 1.0.0; sha256 of the files the kit reads are pinned in `src/viosce/version.py`) |
+| kit | 2.0.0 |
+| patient simulator | cert-2 (`--simulator r10L-2` reproduces the 1.x condition; such a run is *custom*) |
+| dataset | 2.0.0 (sha256 of the files the kit reads are pinned in `src/viosce/version.py`) |
 | patient guard | v3, experimental, off by default (§10) |
 
 ## 1. Install
@@ -75,20 +76,19 @@ viosce run --doctor llm \
   --patient-base-url http://127.0.0.1:8000/v1 --patient-model viosce-patient \
   --out runs/one-gpu --concurrency 24
 ```
-Measured by the maintainers on a single **RTX 3090 (24 GB)**, vLLM 0.19.1, both roles on that card, 24 cases in parallel: the `dev` split of release 0.10
-(628 cases, 46.3 questions per case on average) took **about 3.1 hours**; per case the doctor used about 19,400 prompt tokens and the patient about 15,500.
-The current `dev` split has 1,152 cases, so expect about 6 hours on the same card, and roughly half an hour for ViOSCE-Lite (estimates). Start with `--limit 20` to check your setup in a few minutes.
+With simulator cert-2 the sample doctor used about 60,000 prompt tokens per case and the patient about 85,000 (45.4 questions per case).
+The 1,435 `dev` cases took 4.4 hours on two RTX 3090 cards (vLLM 0.19.1, 16 cases in parallel; the server also handled other jobs for part of that time). Start with `--limit 20` to check your setup in a few minutes.
 
 Other setups:
 * **Your own LLM as the doctor, through an API** (OpenAI-compatible: a hosted model, OpenRouter, Ollama on another machine …): keep only the patient on your GPU, or
   use the hosted patient (§2a), and pass the API's `--doctor-base-url` / `--doctor-model` / `--doctor-api-key`. This is still an official run — the score depends
-  on the patient being the official one. Cost: the sample doctor sends about 19,400 prompt tokens per case (measured on `dev` 0.10), so about 1.9 million for
-  ViOSCE-Lite and 22 million for the full `dev` split. For APIs that reject some parameters: `--doctor-no-seed` (send no `seed`),
+  on the patient being the official one. Cost: the sample doctor sends about 60,000 prompt tokens per case, so about
+  6 million for ViOSCE-Lite and 86 million for the full `dev` split. For APIs that reject some parameters: `--doctor-no-seed` (send no `seed`),
   `--doctor-token-param max_completion_tokens` (e.g. OpenAI reasoning models), `--doctor-ask-tokens` / `--doctor-decide-tokens` (256 / 512 by default;
   raise them for thinking models, or turn thinking off with `--doctor-extra-body`). A 400 error is not retried and the case is logged as an error.
 * **A second local model on the same card is not recommended:** the official patient's weights take about 17 GB, leaving room only for a very small doctor
   (≈ 2B) with little cache. To test your own small model, run it on another device or on the CPU (Ollama / llama.cpp expose an OpenAI-compatible endpoint; slower,
-  since each case sends about 19,000 prompt tokens to the doctor), or use the patient's server as the doctor.
+  since each case sends about 60,000 prompt tokens to the doctor), or use the patient's server as the doctor.
 * **GPUs with less than 24 GB, or no GPU:** the official patient does not fit; use the hosted patient (§2a). Any other patient model / server (e.g. a smaller
   quantisation) still runs, but the run is labelled *custom* and is not comparable to the leaderboard.
 
@@ -107,12 +107,12 @@ Useful flags: `--dry-run` (print the plan and config hash, no calls) · `--limit
 API keys: doctor `--doctor-api-key` or `$VIOSCE_DOCTOR_API_KEY` / `$OPENAI_API_KEY`; patient `--patient-api-key` or `$VIOSCE_PATIENT_API_KEY` only (since kit
 1.1.0 the patient never falls back to `$OPENAI_API_KEY`, so a doctor's API key is not sent to a patient endpoint).
 
-**Compare with GRACE** (dataset ≥ 0.11.1): `viosce compare runs/my-llm` scores your `dev` run on the profiles it shares with the published per-case scores
-(`leaderboard/dev_per_case.jsonl`: every leaderboard agent on all 1,152 `dev` profiles; MediQ-style on 300) and prints your difference to each agent with a 95% CI from a
+**Compare with a published agent**: `viosce compare runs/my-llm` scores your `dev` run on the profiles it shares with the published per-case scores
+(`leaderboard/dev_per_case.jsonl`; the field `simulator_version` names the patient, and only rows with the same patient as your run are used) and prints your difference to each agent with a 95% CI from a
 paired bootstrap over diseases (`--metric strict_rr30 | lenient_rr30 | strict_hit10`, `--json`). Works for full `dev` and Lite runs.
 
 **ViOSCE-Lite** (dataset ≥ 0.11): `--subset lite` runs the fixed 100-profile Lite subset of `dev` shipped in the snapshot (`profiles/lite_ids.txt`), about one
-eleventh of a full `dev` run (100 of 1,152 profiles). `viosce score` then prints the Lite score; it is an official *Lite* score when the run is not custom and has no errors, but not a full
+fourteenth of a full `dev` run (100 of 1,435 profiles). `viosce score` then prints the Lite score; it is an official *Lite* score when the run is not custom and has no errors, but not a full
 `dev` score. Lite keeps the order of agents whose `dev` difference is resolved (pre-registered check, see the dataset card); use it to iterate, report full `dev`.
 
 The sample doctor (`agents/llm_doctor.py`) asks one Vietnamese question per turn following the standard history-taking frame, stops by itself or at 50
@@ -177,23 +177,23 @@ To run it over the split with resume and scoring, pass a factory to `viosce.runn
   simulator, doctor prompts) is **refused** — use a new `--out`.
 * Infrastructure failures (endpoint down, timeouts) are recorded as `status: error`, kept apart from scored zeros, and make the score unofficial.
 
-## 7. Fidelity of the simulator
-The simulator is a mechanical copy of the maintainers' patient engine (routing, decision, phrasing prompts and gates are verbatim; the prompts are listed
-in the dataset's `simulator/PROMPTS.md`). The engine itself is **not token-reproducible** on vLLM, even at batch size 1 on the same GPU: a phrase
-realised differently at one turn changes the context of every later turn, so two runs of the same interview drift apart. The release gate therefore
-compares kit-versus-engine agreement with the engine's own self-agreement rather than with an absolute threshold. Replaying 80 frozen interviews
-(4,111 turns; 40 `dev` profiles × two interviewers), one request at a time, the per-turn decision (route, yes / no / not stated, basis items) of
-simulator **r10L-2** agreed:
+## 7. How stable and faithful the patient is
+Simulator **cert-2** builds every answer by code from sentences stored in the profile. The language model only chooses, from closed lists, which stored
+sentence answers the question, so it can pick a wrong sentence but cannot make up a symptom, a number or a medicine. What it promises, how often it is
+wrong on profiles it was not developed on, and its known limits are in the dataset's `simulator/SIMULATOR_CARD.md`.
 
-| interviewer | engine re-run vs engine (floor) | kit vs engine | gate (kit ≥ floor − 0.01) |
-|---|---:|---:|---|
-| free-form (FREE+) | 0.943 | 0.934 | passed |
-| question-bank (GRACE) | 0.971 | 0.967 | passed |
-
-Expect the same order of run-to-run variation in your own scores (ViOSCE-Lite: SD 0.008 strict MRR@30 between repeated runs of the sample doctor).
+**Repeating a run.** vLLM is not token-reproducible, so two runs of the same interview can differ in a few answers. Every run therefore records the
+simulator's decisions in `patient_memo.jsonl`:
 ```bash
-viosce fidelity replay --replay replay.jsonl --patient-base-url … --patient-model … --out kit.jsonl
-viosce fidelity diff reference.jsonl kit.jsonl
+viosce replay runs/my-agent                              # rebuilds every interview from the record and compares it byte for byte; no GPU, no model
+viosce run … --patient-memo runs/my-agent/patient_memo.jsonl   # a new run that reuses the recorded decisions for identical questions
+```
+Publish `patient_memo.jsonl` with your results so that others can check them.
+
+**Comparing two servers or two versions.** `fidelity replay` asks a recorded list of questions again, without the record; `fidelity diff` compares two such files:
+```bash
+viosce fidelity replay --replay questions.jsonl --patient-base-url … --patient-model … --out a.jsonl
+viosce fidelity diff a.jsonl b.jsonl
 ```
 
 ## 8. Submissions

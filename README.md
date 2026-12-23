@@ -7,7 +7,7 @@ interviews a simulated adult patient (at most 50 questions, one question per tur
 catalog of 2,033 diseases. The primary metric is strict MRR@30; Recall@10 is reported next to it. The patients are simulated from written
 standardized-patient profiles; they are not real patient records. The disease and symptom catalogs and the question bank were validated by qualified physicians. The simulated patient profiles are being sent for physician review.
 
-<p align="center"><img src="https://huggingface.co/datasets/nghiaump/ViOSCE-assets/resolve/main/1.5.1/fig1_overview.png" alt="ViOSCE at a glance: the task shown with the opening of a real dev interview, what the release contains, and strict MRR@30 of every agent on test_seen" width="880"></p>
+<p align="center"><img src="https://huggingface.co/datasets/nghiaump/ViOSCE-assets/resolve/main/2.0.0/fig1_overview.png" alt="ViOSCE at a glance: the task shown with the opening of a real dev interview, what the release contains, and strict MRR@30 of every agent on test_seen" width="880"></p>
 <p align="center"><sub><b>Figure 1.</b> The task, shown with a real <code>dev</code> interview (English gloss in grey); what the release contains; strict MRR@30 on the held-out <code>test_seen</code> patients, 95% CI († asks from the ViOSCE question bank).</sub></p>
 
 This repository holds the code and the published results. The data is on the Hugging Face Hub.
@@ -16,10 +16,10 @@ This repository holds the code and the published results. The data is on the Hug
 |---|---|
 | [`kit/`](kit/) | the `viosce` Python package: standalone patient simulator, interview environment, sample doctor agents, official scoring, submission checks ([`kit/README.md`](kit/README.md)) |
 | [`evaluate.py`](evaluate.py) | the official scorer (standard library only; identical to the dataset's `evaluate.py` and to `kit/src/viosce/_evaluate.py`) |
-| [`leaderboard/`](leaderboard/) | `leaderboard.json` (every published number) and `dev_per_case.jsonl` (per-case `dev` scores of every leaderboard agent, for paired comparisons) |
+| [`leaderboard/`](leaderboard/) | `leaderboard.json` (every published number) and `dev_per_case.jsonl` (per-case `dev` scores of the published agents, for paired comparisons; the field `simulator_version` names the patient) |
 | [`CHANGELOG.md`](CHANGELOG.md) | release notes, shared with the dataset |
 
-**Data:** [huggingface.co/datasets/nghiaump/ViOSCE](https://huggingface.co/datasets/nghiaump/ViOSCE) — catalog, question bank, 1,152 public `dev` profiles and the 100-profile ViOSCE-Lite subset
+**Data:** [huggingface.co/datasets/nghiaump/ViOSCE](https://huggingface.co/datasets/nghiaump/ViOSCE) — catalog, question bank, 1,435 public `dev` profiles and the 100-profile ViOSCE-Lite subset
 (gated: access is approved automatically after you accept the access conditions). The held-out `test_seen` (362) and `test_unseen` (198) profiles are
 not released; they are run by the maintainers.
 
@@ -41,9 +41,14 @@ viosce check --patient-base-url http://127.0.0.1:8000/v1 --patient-model viosce-
 viosce run --doctor llm --doctor-base-url <your endpoint> --doctor-model <your model> \
   --patient-base-url http://127.0.0.1:8000/v1 --patient-model viosce-patient --subset lite --out runs/my-llm
 viosce score runs/my-llm
-viosce compare runs/my-llm               # paired difference to every leaderboard agent on the same dev profiles, 95% CI over diseases
+viosce compare runs/my-llm               # paired difference to the published agents run with the same patient, 95% CI over diseases
 ```
 `evaluate.py` can also be run directly on a predictions file: `python evaluate.py --predictions predictions.jsonl --data <dataset snapshot>`.
+
+## The simulated patient
+From 2.0.0 the default patient is **cert-2**: code builds every answer from sentences stored in the profile, and the language model only chooses, from closed lists, which stored sentence answers the question. It can pick a wrong
+sentence, but it cannot make up a symptom, a number or a medicine. Every run records these choices, and `viosce replay <run>` rebuilds the interviews from the record without a GPU. Measured error rates and known limits are in the
+[dataset card](https://huggingface.co/datasets/nghiaump/ViOSCE#patient-stability). Scores obtained with cert-2 and with r10L-2 (the patient of 1.x, `--simulator r10L-2`) are not comparable.
 
 ## ViOSCE Playground: play the doctor, or run without a GPU
 **Play in the browser.** On the [ViOSCE Playground](https://huggingface.co/spaces/nghiaump/ViOSCE-playground) Space (Hugging Face account with access to the dataset), pick a `dev` patient, take the
@@ -61,10 +66,26 @@ Only the patient's model calls leave your machine; your doctor runs wherever you
 endpoint accepts only the kit's patient prompts, an identical request gets the same answer, and your doctor's questions are not stored: see the
 [Playground section of the dataset card](https://huggingface.co/datasets/nghiaump/ViOSCE#viosce-playground-play-the-doctor-or-run-without-a-gpu).
 
+## Reference results with simulator cert-2
+Doctors shipped in the kit, run by the maintainers with the default patient of 2.0.0. They are reference points for your own runs, not a ranking of methods. All of them use the patient's language model as the doctor,
+a budget of 50 questions and temperature 0. 95 % CI: bootstrap over diseases (10,000 resamples).
+
+| doctor | `test_seen` (362) strict MRR@30 | `test_unseen` (198) strict MRR@30 | `test_seen` R@10 (%) | `dev` (1,435) strict MRR@30 | ViOSCE-Lite strict MRR@30 | questions (mean) |
+|---|---|---|---:|---|---|---:|
+| Kit sample doctor (own questions) | 0.307 [0.266, 0.350] | 0.270 [0.203, 0.344] | 46.7 | 0.313 [0.276, 0.351] | 0.256 [0.183, 0.334] | 45.7 |
+| Bank doctor (questions from the bank) | 0.276 [0.236, 0.317] | 0.263 [0.193, 0.339] | 41.4 | — | 0.317 [0.235, 0.402] | 38.8 |
+| No questions (floor) | 0.104 [0.079, 0.132] | 0.065 [0.032, 0.107] | 20.2 | 0.090 [0.071, 0.110] | 0.056 [0.026, 0.092] | 0.0 |
+
+**Effect of the corrections to the held-out profiles.** The self-consistency corrections of 2.0.0 also cover the held-out splits. The Kit sample doctor was therefore run on both versions of the 560 held-out profiles, with the same
+patient. Corrected minus uncorrected, strict MRR@30: +0.014 [-0.008, +0.037] over all profiles, and -0.024 [-0.092, +0.036] over the 53 profiles where the patient's words changed. Both intervals include zero.
+The uncorrected version is kept by the maintainers, so 1.x results can still be reproduced.
+
 ## Leaderboard
+> These rows were run on release 1.4.0 with simulator r10L-2, the default of releases 1.x. They are not comparable with runs that use cert-2.
+
 *official — the maintainers' run of all seven agents in one batch on release 1.4.0, the validation freeze (disease and symptom catalogs and question bank validated by physicians); it replaces the preview numbers, which are kept in the changelog (1.5.0).*
 
-<p align="center"><img src="https://huggingface.co/datasets/nghiaump/ViOSCE-assets/resolve/main/1.5.1/fig2_results.png" alt="Strict MRR@30 with 95% confidence intervals for every agent on test_seen and test_unseen, and strict recall at k from 1 to 10 on test_seen" width="880"></p>
+<p align="center"><img src="https://huggingface.co/datasets/nghiaump/ViOSCE-assets/resolve/main/2.0.0/fig2_results.png" alt="Strict MRR@30 with 95% confidence intervals for every agent on test_seen and test_unseen, and strict recall at k from 1 to 10 on test_seen" width="880"></p>
 
 | agent | `test_seen` strict MRR@30 [95% CI] | `test_seen` R@10 (%) | `test_unseen` strict MRR@30 [95% CI] | `test_unseen` R@10 (%) | all test (560) strict MRR@30 | `test_seen` macro-system MRR@30 | `test_seen` lenient MRR@30 | `test_unseen` lenient MRR@30 | mean questions | patient fallback (% of turns) |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -101,7 +122,7 @@ Strict MRR@30, paired by profile; 95% CI by bootstrap over gold diseases (10,000
 | Bank doctor (LLM + question bank) | 0.200 | 0.201 |
 | No questions (floor) | 0.089 | 0.053 |
 
-MediQ-style was run on a pre-registered hash-stratified subset of `dev`; every other agent covers every `dev` profile. `leaderboard/dev_per_case.jsonl` (per-profile `dev` scores, used by `viosce compare`) comes from the same run.
+MediQ-style was run on a pre-registered hash-stratified subset of `dev`; every other agent covers all 1,152 `dev` profiles of that release. In `leaderboard/dev_per_case.jsonl` (per-profile `dev` scores, used by `viosce compare`), the rows with `simulator_version` r10L-2 come from this run; the cert-2 rows are the reference runs above.
 
 **Checks on GRACE's lead.** GRACE is the author's own method and asks from the ViOSCE question bank, which the profiles were written against. Its lead was therefore checked four ways (strict MRR@30; on the held-out splits, aggregate numbers only):
 - *The bank without GRACE's reasoning.* The Bank doctor asks from the same bank with the same LLM. It scored within or below the range of the four other question-asking baselines (0.194 against 0.216–0.277 on `test_seen`, 0.213 against 0.212–0.278 on `test_unseen`), so asking from the bank did not by itself raise the score; GRACE leads it by +0.27 and +0.24.
@@ -111,7 +132,7 @@ MediQ-style was run on a pre-registered hash-stratified subset of `dev`; every o
 
 GRACE was not tuned on ViOSCE: its configuration was fixed on the author's own development data, and the agents, configurations and analysis were registered before the test splits were opened. Independent checks: GRACE's `dev` row can be checked from the GRACE reference files (the runner for GRACE's live interviews is not yet released); the kit, scorer, `dev` profiles and per-case `dev` results (`leaderboard/dev_per_case.jsonl`) are public; the official patient is hosted (no GPU needed, see the [Playground](https://huggingface.co/spaces/nghiaump/ViOSCE-playground)), so anyone can run the Kit sample doctor, the floor or their own agent on the same patients; and the held-out splits are run for any team on request (see *Submitting results* below). Re-runs by others are welcome in [Discussions](https://github.com/nghiaump/ViOSCE/discussions).
 
-Measurement conditions: the simulator answers free-form questions less reliably than questions phrased like the question bank. Agent descriptions, the
+Measurement conditions of this leaderboard: simulator r10L-2 answers free-form questions less reliably than questions phrased like the question bank. Agent descriptions, the
 patient fallback rates and the known simulator limitations are in the [dataset card](https://huggingface.co/datasets/nghiaump/ViOSCE#leaderboard).
 
 ## Submitting results
@@ -132,7 +153,7 @@ patient fallback rates and the known simulator limitations are in the [dataset c
   title  = {ViOSCE: Vietnamese Outpatient Simulated Clinical Encounters, a Benchmark for Interactive History-Taking and Diagnosis},
   author = {Nguyen, Dai-Nghia},
   year   = {2026},
-  note   = {Version 1.5.1},
+  note   = {Version 2.0.0},
   doi    = {10.5281/zenodo.24672205},
   url    = {https://huggingface.co/datasets/nghiaump/ViOSCE}
 }

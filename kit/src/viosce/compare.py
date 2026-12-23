@@ -1,10 +1,12 @@
 """`viosce compare <run_dir>`: paired comparison of your run with the published per-case scores of GRACE and the baselines.
 
 The dataset ships ``leaderboard/dev_per_case.jsonl`` (release >= 0.11.1): strict / lenient reciprocal rank and strict hit@10 of every published agent on
-each of the 628 ``dev`` profiles of release 0.10 (``profiles/dev_v010_ids.txt``), scored with the official ``evaluate.py``. Your run is scored with the
-same code, restricted to the profiles both runs cover (attempted cases without a prediction count as 0), and the difference is reported with a 95%
-confidence interval from a paired bootstrap over diseases (profiles of the same disease are resampled together). Lite runs (``--subset lite``) are
-covered: the Lite profiles are a subset of those 628.
+each ``dev`` profile it was run on, scored with the official ``evaluate.py``. Your run is scored with the same code, restricted to the profiles both
+runs cover (attempted cases without a prediction count as 0), and the difference is reported with a 95% confidence interval from a paired bootstrap over
+diseases (profiles of the same disease are resampled together). Lite runs (``--subset lite``) are covered too.
+
+Scores depend on the patient simulator, so a run is compared only with published rows obtained with the same simulator (field ``simulator_version``; rows
+without it are r10L-2). When there are none, the other rows are shown with a warning.
 """
 from __future__ import annotations
 
@@ -54,10 +56,13 @@ def compare(run_dir: Path, data_root: Path, metric: str = "strict_rr30", nb: int
         lst = [] if (not p or (p.get("n_questions") or 0) > ev.MAX_QUESTIONS) else ev.clean_ranking((p.get("ranking") or [])[:ev.MAX_IDS], cat, collections.Counter())
         g = set(meta[pid][key])
         mine[pid] = ev.hit(lst, g, 10) if metric == "strict_hit10" else ev.rr(lst, g)
+    sim = man.get("simulator_version") or (man.get("config") or {}).get("simulator_version") or "r10L-2"
+    rows_ = list(read_jsonl(ref_f))
+    same = [r for r in rows_ if r.get("simulator_version", "r10L-2") == sim]
     ref = collections.defaultdict(dict)
-    for r in read_jsonl(ref_f):
+    for r in same or rows_:
         ref[r["agent"]][r["profile_id"]] = (r[metric], r["gold_disease_id"])
-    out = {"metric": metric, "your_cases": len(mine), "agents": []}
+    out = {"metric": metric, "your_cases": len(mine), "simulator_version": sim, "same_simulator": bool(same), "agents": []}
     for agent, rows in ref.items():
         common = sorted(set(mine) & set(rows))
         if not common:
@@ -71,7 +76,7 @@ def compare(run_dir: Path, data_root: Path, metric: str = "strict_rr30", nb: int
                               "diff_yours_minus_theirs": round(est, 4), "ci95": [round(lo, 4), round(hi, 4)],
                               "resolved": lo > 0 or hi < 0})
     if not out["agents"]:
-        raise SystemExit("no profiles in common with the published per-case scores (they cover the 628 dev profiles of release 0.10)")
+        raise SystemExit("no profiles in common with the published per-case scores")
     out["agents"].sort(key=lambda a: -a["theirs"])
     return out
 
@@ -79,6 +84,8 @@ def compare(run_dir: Path, data_root: Path, metric: str = "strict_rr30", nb: int
 def table(rep: dict) -> str:
     lines = [f"{rep['metric']} on the profiles both runs cover (paired bootstrap over diseases, {N_BOOT:,} resamples)",
              f"{'agent':<22} {'n':>5} {'theirs':>7} {'yours':>7} {'yours-theirs':>13}  95% CI"]
+    if not rep.get("same_simulator", True):
+        lines.insert(0, f"WARNING: your run used simulator {rep['simulator_version']}; the published rows used another one. The scores are not comparable.")
     for a in rep["agents"]:
         lines.append(f"{a['agent']:<22} {a['n_common']:>5} {a['theirs']:>7.3f} {a['yours']:>7.3f} {a['diff_yours_minus_theirs']:>+13.3f}  "
                      f"[{a['ci95'][0]:+.3f}, {a['ci95'][1]:+.3f}]{'' if a['resolved'] else '  (CI includes 0)'}")

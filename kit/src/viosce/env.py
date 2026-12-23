@@ -102,11 +102,11 @@ def verify_chain(ep: dict) -> bool:
 
 class ViOSCEEnv:
     def __init__(self, dataset, patient_client, budget: int = MAX_QUESTIONS, guard=None, signer=None, variant: str = "default",
-                 config_hash: str = "", demographics_preamble: bool = False, patient_guard: str | None = None):
+                 config_hash: str = "", demographics_preamble: bool = False, patient_guard: str | None = None, simulator: str = SIMULATOR_VERSION):
         if patient_guard not in (None, "off", "v3"):
             raise ValueError(f"patient_guard must be off or v3, got {patient_guard!r}")
         self.ds, self.client, self.budget = dataset, patient_client, budget
-        self.guard, self.signer, self.variant = guard or pass_guard, signer, variant
+        self.guard, self.signer, self.variant, self.simulator = guard or pass_guard, signer, variant, simulator
         self.patient_guard = None if patient_guard in (None, "off") else patient_guard
         self.config_hash, self.demographics_preamble = config_hash, demographics_preamble
         self.patient = None
@@ -116,10 +116,10 @@ class ViOSCEEnv:
         options = options or {}
         pid = options.get("profile_id") or self.ds.ids[(seed or 0) % len(self.ds.ids)]
         self.pid, self.seed = pid, seed
-        self.patient = SimulatedPatient(self.ds.patient_view(pid), self.client, self.ds.forbidden(pid), self.variant)
+        self.patient = SimulatedPatient(self.ds.patient_view(pid), self.client, self.ds.forbidden(pid), self.variant, self.simulator)
         self.n_questions, self.done, self.truncated = 0, False, False
         self.transcript, self.ranking = [], None
-        self._h = chain_head(SIMULATOR_VERSION, self.config_hash, pid)
+        self._h = chain_head(self.simulator, self.config_hash, pid)
         self._head = self._h
         o = self.patient.opening()
         self._log(PS_OPENING, o, preamble=True, guard=None, source="preamble")
@@ -181,7 +181,7 @@ class ViOSCEEnv:
         self.transcript.append(row)
 
     def episode_record(self) -> dict:
-        rec = {"profile_id": self.pid, "simulator_version": SIMULATOR_VERSION, "simulator_variant": self.variant, "config_hash": self.config_hash,
+        rec = {"profile_id": self.pid, "simulator_version": self.simulator, "simulator_variant": self.variant, "config_hash": self.config_hash,
                "ranking": list(self.ranking or []), "n_questions": self.n_questions, "truncated": self.truncated,
                "transcript": self.transcript, "patient_counters": self.patient.counters if self.patient else {},
                "hash_chain": {"head": self._head, "final": self._h}, "patient_guard": self.patient_guard or "off",
