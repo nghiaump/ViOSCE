@@ -335,7 +335,7 @@ def answer_text(d: dict) -> str:
         body = d['lead'] + ' ' + body.removeprefix('tôi có dùng ') if body.startswith('tôi có dùng ') else body
     elif d.get('lead'):
         body = d['lead'] + '; ' + body
-    return 'Dạ, ' + body + (f'; {d['tail']}' if d.get('tail') else '') + '.'
+    return 'Dạ, ' + body + (f"; {d['tail']}" if d.get('tail') else '') + '.'
 
 
 PRON = '(?:anh/chị|ông/bà|người bệnh|bệnh nhân|anh|chị|bác sĩ|bác|ông|bà|cô|chú|em|bạn|mình|cháu|con)'
@@ -572,7 +572,7 @@ class Life:
 
     def hist_say(self, it: dict, timed: bool=False) -> str:
         sy = Ledger2._says(it)
-        head = sy.get('presence') or f'Tôi {('từng' if NOT_DISEASE_NAME.match(it['name']) else 'bị')} {_low(PAREN_STATE.sub('', it['name']).strip())}'
+        head = sy.get('presence') or f"Tôi {('từng' if NOT_DISEASE_NAME.match(it['name']) else 'bị')} {_low(PAREN_STATE.sub('', it['name']).strip())}"
         return ', '.join([head] + [_low(sy[k]) for k in ('onset', 'duration', 'progression') if k in sy and (STOP.search(sy[k]) or (timed and k != 'progression'))][:1])
 
     def med_hints(self) -> list:
@@ -621,7 +621,7 @@ def life(L: Life, main: str) -> dict | None:
             says = []
             for it in its:
                 sy = Ledger2._says(it)
-                par = [sy['presence']] if 'presence' in sy else [f'Tôi có {_low(PAREN_STATE.sub('', it['name']).strip())}']
+                par = [sy['presence']] if 'presence' in sy else [f"Tôi có {_low(PAREN_STATE.sub('', it['name']).strip())}"]
                 par += [_low(sy[x]) for x in ('frequency', 'amount') if x in sy]
                 par += [_low(sy[x]) for x in ('onset', 'duration', 'progression') if x in sy and (STOP.search(sy[x]) or Q_DUR.search(ql))]
                 says.append(', '.join(dict.fromkeys(par)))
@@ -668,10 +668,10 @@ def refocus(main: str, link, own: set, said: set) -> tuple[str, str | None]:
     if m:
         c, head = (m['c'].lower(), q[:m.start()])
         if (SYM_STATE.match(c) or any((n in c for n in own))) and (not ACT_HEAD.match(c)) and set(link(head)) - set(link(c)) and (len(head.split()) >= 3) and (not HEAD_OPEN.search(re.sub('\\([^)]*\\)', '', head))):
-            return (f'{head} {m['t']}?', 'tail')
+            return (f"{head} {m['t']}?", 'tail')
     m = KEM.match(q)
     if m and link(m['x']) and (re.search('\\b(này|đó|ấy|trên)\\b', m['y'], re.I) or any((n in m['y'].lower() for n in said))) and set(link(m['x'])) - set(link(m['y'])):
-        return (f'Bạn có bị {m['x']} {m['t']}?', 'kem')
+        return (f"Bạn có bị {m['x']} {m['t']}?", 'kem')
     return (q, None)
 
 
@@ -695,11 +695,11 @@ def first_idea(main: str, link=None, least: int=2) -> dict | None:
     loc = LOC_TAIL.search(rest[-1]) if rest else None
     a_full = a
     if loc and (not re.search('\\b(khi|lúc|chân|tay|mặt|bụng|ngực|đầu|lưng|cổ|họng|mắt|tai|mũi|vai|gối|khớp|lưỡi)\\b', a, re.I)) and SENSE.search(a) and SENSE.search(rest[-1]) and (not LOC_TAIL.search(a)):
-        a_full = f'{a} {loc['m']}'
+        a_full = f"{a} {loc['m']}"
     if bad_echo(a) or BODY_ONLY.match(a) or len(a.split()) > WORDY or re.search('\\b(trước|sau|trong|khi|lúc|ở|với|về|lên|xuống)$|^(đều|bình thường|ổn|tốt|khỏe|khoẻ|được|rõ)\\b', a, re.I):
         return None
     vb = 'thấy' if re.search('\\b(bị|thấy)\\b', a_full, re.I) else 'bị' if re.search('\\bbị\\b', m['pre'] + ' ' + parts[0], re.I) else 'thấy' if re.search('\\bthấy\\b', m['pre'] + ' ' + parts[0], re.I) else 'có'
-    return {'q': f'{m['pre']} {a_full} {m['t']}?', 'a': a_full, 'verb': vb, 'rest': rest}
+    return {'q': f"{m['pre']} {a_full} {m['t']}?", 'a': a_full, 'verb': vb, 'rest': rest}
 
 
 FALSE_ONE = [re.compile(x, re.I) for x in ('\\b(ban) (?=đêm|ngày|đầu|sáng|trưa|chiều|tối)', '(?<!lú )(?<!lơ )\\b(lẫn) (?=máu|mủ|cục|chất|nhầy|nhày|đờm|đàm|cặn|mỡ|bọt|thức|trong|các|nhiều|lỏng|nước|dịch|sỏi|sợi|hạt|vào|với)', '\\b(?:tiền|bại) (liệt)\\b', '\\b(vảy) (?=nến)', '\\b(?:đồ|chất|cay|nhiều|dầu|ăn) (béo)\\b', '\\b(?:trời|nước|đồ|cay|ăn|uống|món|canh|khoai|chườm|tiết|tắm|phòng) (nóng)\\b', '\\b(?:gặp|trời|gió|nước|chườm|tiết|mùa|đồ|máy|ăn|uống|khí|cảm|phòng|nơi) (lạnh)\\b', '\\b(bẩn)\\b', '\\b(váng) (?=mỡ|dầu|sữa|và)', '\\bnổi (váng)\\b', '\\b(đếm)\\b', '\\b(lật)\\b', '\\b(thấp)\\b', '^(?!.*\\b(?:tiểu|đái)\\b).*?\\b(trà)\\b', '\\b(?:ăn|đồ|tiết|giữ chân|lau) (khô)\\b', '\\b(khô) (?=hanh)', '\\b(?:hạ|vùng|dịch) (sốt)\\b', '\\b(?:nhiều|tiếp xúc|tiếp xúc với) người (?:bị |đang )?(sốt)\\b', '\\b(sốt) rét\\b(?! run)', '\\bsốt (rét)\\b(?! run)', '\\bchống (nôn)\\b', '\\b(?:trị|thuốc) (mụn)\\b', '\\bthuốc (tê)\\b', '\\bthuốc (ho)\\b', '\\b(loét) (?=dạ dày|đại tràng|tá tràng|bao tử)', '\\bviêm (loét)\\b', '\\b(?:bầm|rạn|mảng|chấm|nốt|khoai) (tím)\\b', '\\brạn da (?:có )?màu (tím)\\b', '\\b(tím) (?=đỏ)', '\\bgật (gù)\\b', '\\b(thèm) (?=nhai|vị|nước|thứ|ăn|đồ|đá|muối|các|một|món|ngọt|rất|chua)', '(?<!như )\\b(?:bị|từng|vết) (bỏng)\\b')]
@@ -751,8 +751,8 @@ def guard_links(ctx, items: list | None=None):
     g.core_of = dict(ctx.core_of)
     for sid, name, _x in LAY_LINKS:
         c = ctx.core_of.get(sid)
-        if c in LAY_OWN and c != f'S_{name.upper().replace(' ', '_')}@symptom':
-            g.core_of[sid] = f'S_{name.upper().replace(' ', '_')}@symptom'
+        if c in LAY_OWN and c != f"S_{name.upper().replace(' ', '_')}@symptom":
+            g.core_of[sid] = f"S_{name.upper().replace(' ', '_')}@symptom"
     has, where = ({it.get('symptom_id') for it in items or [] if it.get('present')}, collections.defaultdict(set))
     for it in items or []:
         if it.get('present') and it.get('domain') == 'symptom' and (it.get('symptom_id') in g.core_of):
@@ -848,8 +848,8 @@ def called(head: str, present: list) -> str | None:
     for ask, name, block in CALLED:
         m = ask.search(head)
         if m:
-            seen = re.compile(block or f'\\b({NEAR_PLACE[m['x'].lower()]})\\b', re.I)
-            return None if any((seen.search(t) for t in present)) else name or f'đau {m['x'].lower()}'
+            seen = re.compile(block or f"\\b({NEAR_PLACE[m['x'].lower()]})\\b", re.I)
+            return None if any((seen.search(t) for t in present)) else name or f"đau {m['x'].lower()}"
     return None
 
 
@@ -861,7 +861,7 @@ def as_question(q: str) -> str:
     if '?' in q or not m or C1.TAIL_YN.search(q) or re.search('\\b(gì|nào|bao (nhiêu|lâu)|mấy|sao|đâu)\\b', q, re.I):
         return q
     body, par = re.match('^(.*?)(\\s*\\([^)]*\\)?)?$', m['v']).groups()
-    out = f'{(m['t'] or '').strip()} có {_low(body)} không{par or ''}?'.strip()
+    out = f"{(m['t'] or '').strip()} có {_low(body)} không{par or ''}?".strip()
     return out[0].upper() + out[1:]
 
 
@@ -974,11 +974,11 @@ def deny_text(n: str) -> str:
     n = re.sub('\\s+loại$', '', re.sub('^cơn\\s+', '', _low(n)))
     if n == 'mồ hôi':
         return 'Tôi không bị đổ mồ hôi'
-    return f'Tôi không {('thấy ' if SIGN_NOUN.match(n) else '' if re.match('(ăn|uống)', n) else 'bị ')}{n}'
+    return f"Tôi không {('thấy ' if SIGN_NOUN.match(n) else '' if re.match('(ăn|uống)', n) else 'bị ')}{n}"
 
 
 def no_text(fi: dict) -> str:
-    return f'Dạ không, {('không' if VERB_HEAD.match(fi['a']) else 'tôi không ' + fi['verb'])} {_low(fi['a'])}.'
+    return f"Dạ không, {('không' if VERB_HEAD.match(fi['a']) else 'tôi không ' + fi['verb'])} {_low(fi['a'])}."
 
 
 def tail_text(rest: list) -> str:
@@ -1197,7 +1197,7 @@ def reactions(items: list) -> list:
                 if c and (hist and REACTION.search(p + ' ' + it['name']) or (sym and s['slot'] in ('aggravating', 'onset') and re.search('\\b(?:sau|khi|cứ|hễ|do|vì|là)\\b', c, re.I))):
                     c = c.strip()
                     if not hist and (not re.search('\\b(?:môi|mặt|lưỡi|mẩn|mề đay|ngứa|sưng)\\b', c, re.I)):
-                        c = f'Tôi bị {_low((it.get('lay_names') or [it['name']])[0])} ' + re.sub('^(?:chỉ |mới |hay )*(?:nổi|bị|có) ', '', _low(c))
+                        c = f"Tôi bị {_low((it.get('lay_names') or [it['name']])[0])} " + re.sub('^(?:chỉ |mới |hay )*(?:nổi|bị|có) ', '', _low(c))
                     out.append((it['item_id'], s['slot'], (p if hist else c).strip().rstrip('.'), not re.search(f'\\b{FOOD}\\b', TRIGGER.search(c)['x'], re.I), not hist))
     out.sort(key=lambda x: x[4])
     seen, keep = (set(), [])
@@ -1286,14 +1286,14 @@ def make_class(PE, r10l3, near: dict, parts: tuple=PARTS):
                     if not it.get('present'):
                         continue
                     ss, sym = ([x for x in it.get('slots') or [] if x.get('say')], it.get('domain') in ('symptom', 'history'))
-                    heads[it['item_id']] = f'# {it['name']} ({PE.DOM_VI.get(it['domain'], it['domain'])})'
+                    heads[it['item_id']] = f"# {it['name']} ({PE.DOM_VI.get(it['domain'], it['domain'])})"
                     if not any((x['slot'] == 'presence' for x in ss)) and (sym or not ss):
-                        L.append((it['item_id'], 'presence', f'Tôi có {('bị ' if sym else '')}{(it.get('lay_names') or [it['name']])[0]}'))
+                        L.append((it['item_id'], 'presence', f"Tôi có {('bị ' if sym else '')}{(it.get('lay_names') or [it['name']])[0]}"))
                     L += [(it['item_id'], x['slot'], p) for x in ss for p in x.get('parts') or [x['say']]]
                 pad, out, last = (len(L) + 1 > 10, [], None)
                 labs = C1.lab(len(L) + 1, pad)
                 for k, (i, sl, say) in zip(labs[1:], L):
-                    out += ([heads[i]] if i != last else []) + [f'{k}. {('có bị' if sl == 'presence' else PE.SLOT_VI.get(sl, sl))}: {say}']
+                    out += ([heads[i]] if i != last else []) + [f"{k}. {('có bị' if sl == 'presence' else PE.SLOT_VI.get(sl, sl))}: {say}"]
                     last = i
                 self._L = (L, READ_HEAD.format(opts='\n'.join(out)), labs)
             return self._L
@@ -1547,7 +1547,7 @@ def make_class(PE, r10l3, near: dict, parts: tuple=PARTS):
                 return None
             told = self._told()
             hq = ' ' + ' '.join(qt) + ' '
-            sure = any((len(n.split()) >= 2 and f' {' '.join(C1.toks_acc(n))} ' in hq for it in self.items if not it.get('present') and it.get('domain') == 'symptom' for n in names(it)))
+            sure = any((len(n.split()) >= 2 and f" {' '.join(C1.toks_acc(n))} " in hq for it in self.items if not it.get('present') and it.get('domain') == 'symptom' for n in names(it)))
             if not sure and (told[0] & cs or told[1] & {t for t in key(syn(head)) if t in WH_SOLO}):
                 return None
             for it in self.items if start else []:
@@ -1561,7 +1561,7 @@ def make_class(PE, r10l3, near: dict, parts: tuple=PARTS):
                     return None
                 for n in names(it) if it else [b[1]] if b and b[0] == 'absent' else []:
                     k = key(n)
-                    full = len(n.split()) >= 2 and f' {' '.join(C1.toks_acc(n))} ' in f' {' '.join(qt)} '
+                    full = len(n.split()) >= 2 and f" {' '.join(C1.toks_acc(n))} " in f" {' '.join(qt)} "
                     if k and k[0] in qt and ((1 if start else 2) * sum((t in qt for t in k)) >= len(k)) and (full or k[0] not in lead):
                         return n
             w, best = (head.split(), None)
@@ -1591,7 +1591,7 @@ def make_class(PE, r10l3, near: dict, parts: tuple=PARTS):
                     continue
                 cr = set(self.c.link(r))
                 same = bool(cr) and cr <= ca and (not cr & here if neg else not re.search('\\b(ở|vùng|khi|lúc|sau)\\b', r, re.I))
-                off = same or not (neg or len(C1.toks_acc(r)) < 2 or f' {' '.join(C1.toks_acc(r)[:2])} ' not in a)
+                off = same or not (neg or len(C1.toks_acc(r)) < 2 or f" {' '.join(C1.toks_acc(r)[:2])} " not in a)
                 out += [] if off else [r]
             return out
 
@@ -1617,7 +1617,7 @@ def make_class(PE, r10l3, near: dict, parts: tuple=PARTS):
             ex = list(dict.fromkeys((i for p in CONJ_SPLIT.split(m['x'] if m else '') if p and p.strip() for i in ids(p))))
             known = set(self.disclosed) | set(self.told) | ctx | {self.p['opening']['item']}
             todo = [it['item_id'] for it in self.items if it['disclose'] == 'on_more' and it['present'] and (it['domain'] == 'symptom') and (it['item_id'] not in known)]
-            todo.sort(key=lambda i: hashlib.sha256(f'{self.p['profile_id']}|{i}'.encode()).hexdigest())
+            todo.sort(key=lambda i: hashlib.sha256(f"{self.p['profile_id']}|{i}".encode()).hexdigest())
             first = [i for i in ex if i not in known]
             pick = (first + [i for i in todo if i not in first])[:PE.LIMITS['on_more_per_turn']]
             nm = lambda i: (self.by_id[i].get('lay_names') or [self.by_id[i]['name']])[0]
@@ -1627,7 +1627,7 @@ def make_class(PE, r10l3, near: dict, parts: tuple=PARTS):
             old = [i for i in ex if i not in ctx]
             if old:
                 self.cc['more_said'] += 1
-                return {'basis': [[i, 'name'] for i in old], 'polarity': 'yes', 'says': [f'Tôi có bị {', '.join(dict.fromkeys((nm(i) for i in old)))} như đã kể, ngoài ra hết rồi'], 'world_rule': None}
+                return {'basis': [[i, 'name'] for i in old], 'polarity': 'yes', 'says': [f"Tôi có bị {', '.join(dict.fromkeys((nm(i) for i in old)))} như đã kể, ngoài ra hết rồi"], 'world_rule': None}
             return {'basis': [], 'polarity': 'none_left', 'says': ['Dạ hết rồi ạ'], 'world_rule': None}
 
         def _through_c1(self, q: str, main: str, rest: list, ninfo: dict, test: str, expect: dict | None) -> dict:
@@ -1638,10 +1638,10 @@ def make_class(PE, r10l3, near: dict, parts: tuple=PARTS):
             ma = MORE_AFTER.match(main)
             if ma and (not re.search(f'\\b{SYM_WORD}\\b', ma['h'], re.I)) and self.c.link(ma['h']) and (not CONJ_SPLIT.search(ma['h'])):
                 self.cc['more_after'] += 1
-                row = self._one(q, f'{ma['h']} không?', rest, ninfo, test, expect)
+                row = self._one(q, f"{ma['h']} không?", rest, ninfo, test, expect)
                 ans = row['answer'].replace(C1.T_DEFER, '')
                 if 'hỏi riêng' not in ans and row['decision'].get('polarity') != 'clarify_vote':
-                    ans = (no_text(f1) if ans == C1.T_NO and (f1 := first_idea(f'{ma['h']} không?', least=1)) else ans) + ' Còn triệu chứng khác thì bác sĩ hỏi riêng giúp tôi.'
+                    ans = (no_text(f1) if ans == C1.T_NO and (f1 := first_idea(f"{ma['h']} không?", least=1)) else ans) + ' Còn triệu chứng khác thì bác sĩ hỏi riêng giúp tôi.'
                 row.update(answer=ans, deferred=True)
                 self.turns[-1] = (q, ans)
                 return row
@@ -1745,7 +1745,7 @@ def make_class(PE, r10l3, near: dict, parts: tuple=PARTS):
                 ans = ans if fi else self._whole(ans, nm['rest'], left)
                 ans += tail_text(left) if left else ''
             elif fi and pol == 'unsure' and (ans == C1.T_UNSURE):
-                ans = f'Dạ, {_low(fi['a'])} thì tôi không để ý.'
+                ans = f"Dạ, {_low(fi['a'])} thì tôi không để ý."
             defer = bool(fi) or bool(rest) or row['deferred'] or ('hỏi riêng' in ans)
             if defer and pol != 'clarify_vote' and ('hỏi riêng' not in ans):
                 more = rest_names(rest)

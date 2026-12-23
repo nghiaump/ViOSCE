@@ -576,8 +576,8 @@ def make_class(PE, r10l3, near: dict, parts: tuple):
                 for k, i in enumerate(led['items']):
                     it = self.by_id[i]
                     fr = next((x['say'] for x in it.get('slots') or [] if x['slot'] == 'frequency' and x.get('say')), None)
-                    if fr and PRN.search(fr) and (says[k] == f'Tôi đang dùng {it.get('name', '')}'):
-                        says[k], basis[k] = (f'Tôi có dùng {it['name']}, {fr[:1].lower() + fr[1:]}', [i, 'frequency'])
+                    if fr and PRN.search(fr) and (says[k] == f"Tôi đang dùng {it.get('name', '')}"):
+                        says[k], basis[k] = (f"Tôi có dùng {it['name']}, {fr[:1].lower() + fr[1:]}", [i, 'frequency'])
                         self.cc['medrel_prn'] += 1
             seen = set(says)
             for i, slot, say in self.pack.relmed:
@@ -683,7 +683,7 @@ def make_class(PE, r10l3, near: dict, parts: tuple):
             it = hits[0][1]
             say = self.pack._say(it, {'medication': 'medication', 'history': 'history'}.get(it['domain'], 'x'))
             if it['domain'] in ('symptom', 'habit') and say == it['name']:
-                say = f'Tôi có bị {(it.get('lay_names') or [it['name'].lower()])[0]}' if it['domain'] == 'symptom' else it['name']
+                say = f"Tôi có bị {(it.get('lay_names') or [it['name'].lower()])[0]}" if it['domain'] == 'symptom' else it['name']
             self.cc['named_present_' + why] += 1
             return {'basis': [[it['item_id'], 'presence']], 'polarity': 'value', 'says': [say], 'world_rule': None, 'cert': 'named_present'}
 
@@ -708,7 +708,7 @@ def make_class(PE, r10l3, near: dict, parts: tuple):
             if not ov[0][0] or (len(ov) > 1 and ov[1][0] == ov[0][0]):
                 return None
             it = ov[0][1]
-            say = next((x['say'] for x in it.get('slots') or [] if x['slot'] == 'presence' and x.get('say')), None) or f'Tôi có bị {(it.get('lay_names') or [it['name']])[0]}'
+            say = next((x['say'] for x in it.get('slots') or [] if x['slot'] == 'presence' and x.get('say')), None) or f"Tôi có bị {(it.get('lay_names') or [it['name']])[0]}"
             self.cc['narrow_used'] += 1
             return {'basis': [[it['item_id'], 'presence']], 'polarity': 'value', 'says': [say], 'world_rule': None, 'cert': 'narrow', 'narrow_was': N['name']}
 
@@ -721,7 +721,7 @@ def make_class(PE, r10l3, near: dict, parts: tuple):
                 it = self.by_id[i]
                 names = list(dict.fromkeys([it['name']] + list(it.get('lay_names') or [])))[:3]
                 say = next((x['say'] for x in it.get('slots') or [] if x['slot'] == 'presence' and x.get('say')), None) or next((x['say'] for x in it.get('slots') or [] if x.get('say')), '')
-                lines.append(f'{' / '.join(names)} — {PE.DOM_VI.get(it['domain'], it['domain'])}' + (f': «{say}»' if say else ''))
+                lines.append(f"{' / '.join(names)} — {PE.DOM_VI.get(it['domain'], it['domain'])}" + (f': «{say}»' if say else ''))
             n = len(ids)
             optsA = [VERIFY_NONE] + lines
             optsB = lines[::-1] + [VERIFY_NONE]
@@ -802,12 +802,12 @@ def make_class(PE, r10l3, near: dict, parts: tuple):
             for it in self.items:
                 if not it.get('present'):
                     continue
-                head = f'{it['name']} ({PE.DOM_VI.get(it['domain'], it['domain'])})'
+                head = f"{it['name']} ({PE.DOM_VI.get(it['domain'], it['domain'])})"
                 ss = [x for x in it.get('slots') or [] if x.get('say')]
                 if not ss:
-                    out.append((it['item_id'], 'presence', f'Tôi có {(it.get('lay_names') or [it['name']])[0]}', head))
+                    out.append((it['item_id'], 'presence', f"Tôi có {(it.get('lay_names') or [it['name']])[0]}", head))
                 for x in ss:
-                    out.append((it['item_id'], x['slot'], x['say'], f'{head} — {PE.SLOT_VI.get(x['slot'], x['slot'])}: «{x['say']}»'))
+                    out.append((it['item_id'], x['slot'], x['say'], f"{head} — {PE.SLOT_VI.get(x['slot'], x['slot'])}: «{x['say']}»"))
             return out
 
         def _state(self, d: dict) -> dict:
@@ -817,7 +817,7 @@ def make_class(PE, r10l3, near: dict, parts: tuple):
             it = self.by_id[basis[0][0]]
             if not it.get('present') or it.get('domain') in ('symptom', 'history'):
                 return d
-            tmpl = f'Tôi có bị {(it.get('lay_names') or [it['name']])[0]}'
+            tmpl = f"Tôi có bị {(it.get('lay_names') or [it['name']])[0]}"
             if [x for x in d.get('says') or []] != [tmpl]:
                 return d
             say = next((x['say'] for x in it.get('slots') or [] if x.get('say')), None)
@@ -933,7 +933,7 @@ def make_class(PE, r10l3, near: dict, parts: tuple):
                     iid = self.pack.near_item(cores)
                     if iid:
                         it = self.by_id[iid]
-                        say = next((s['say'] for s in it.get('slots') or [] if s['slot'] == 'presence' and s.get('say')), None) or f'Tôi có bị {(it.get('lay_names') or [it['name']])[0]}'
+                        say = next((s['say'] for s in it.get('slots') or [] if s['slot'] == 'presence' and s.get('say')), None) or f"Tôi có bị {(it.get('lay_names') or [it['name']])[0]}"
                         self.cc['near_used'] += 1
                         return {'basis': [[iid, 'presence']], 'polarity': 'value', 'says': [say], 'world_rule': None, 'cert': 'near', 'closed_was': names}
                 self.cc['closed_no_kept'] += 1

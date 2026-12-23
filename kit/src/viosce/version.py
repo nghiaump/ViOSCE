@@ -1,9 +1,9 @@
 """Three separate versions (dataset · patient simulator · kit). Changing a patient prompt, the routing code, the simulator data tables or the patient
 model is a new SIMULATOR_VERSION; results obtained with different simulator versions are not comparable."""
 
-KIT_VERSION = "2.0.0"
+KIT_VERSION = "2.0.1"
 SIMULATOR_VERSION = "cert-2"
-DATASET_VERSION = "2.0.0"
+DATASET_VERSION = "2.0.1"
 DATASET_REPO = "nghiaump/ViOSCE"
 
 # sha256 of the dataset files the kit reads. A mismatch is reported by `viosce check`; runs on a different snapshot are marked "custom".
@@ -23,8 +23,8 @@ DATASET_FILES = {
 SIMULATOR_FILES = {
     "patient/engine.py": "470b9c09e42b88d5d0db4ee7122e3d127f2c0288e84a36be0bb0c3ff2b7955d0",
     "patient/r10l3.py": "8ea8c0e5a1aca7b0884c2c3c9c100f1376328ec1135594a6f4f31f0698aefd66",
-    "patient/cert.py": "d55cdf058e8087398a1d66e167b89c5e206b958e2bc9b313f29fd118ad574d3d",
-    "patient/cert2.py": "68f96d3d705d7cf27225669815377d3b322c6834f940c339a6d482f4f47e351e",
+    "patient/cert.py": "77c3f8afbaaa936d491397be294998fa1042f417ee9e5126954e87fc1088e1cc",
+    "patient/cert2.py": "854b884d12a2b6195558fa1b7b8b689c2ca090f9bca738892515963521a7feb0",
     "patient/text.py": "fa7010e47946f9c7202cdc62bd7f5aaf020136fa48725d126614645dbb6d535a",
     "patient/data/sim_r10L-2.json": "ef43bbc57f4c0f0036354e71004bee3f4681869983a5c5d524a811334f420b45",
     "patient/data/diac_vi.json": "6b2d32910d71e0cdf0674f46d311ee4931030ad9a6aa1f5a4ab5f28f2c65c353",

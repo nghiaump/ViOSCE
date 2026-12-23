@@ -14,9 +14,9 @@ Code: Apache-2.0 (`LICENSE`). Data: CC BY 4.0 with an ICD-11 exception (`DATA_LI
 
 | version | value |
 |---|---|
-| kit | 2.0.0 |
+| kit | 2.0.1 |
 | patient simulator | cert-2 (`--simulator r10L-2` reproduces the 1.x condition; such a run is *custom*) |
-| dataset | 2.0.0 (sha256 of the files the kit reads are pinned in `src/viosce/version.py`) |
+| dataset | 2.0.1 (sha256 of the files the kit reads are pinned in `src/viosce/version.py`) |
 | patient guard | v3, experimental, off by default (§10) |
 
 ## 1. Install

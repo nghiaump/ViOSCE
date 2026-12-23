@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.1 — 2026-12-23
+Patch: the kit runs on Python 3.10 and 3.11 again. Scores obtained with 2.0.0 stay valid and can be compared with scores obtained with 2.0.1.
+
+- Fixed: in 2.0.0 the module of the default patient (cert-2) used a string syntax that only Python 3.12 and later accept, although the kit declares Python 3.10 or later. On Python 3.10 and 3.11 `viosce run` stopped with a SyntaxError before the first interview.
+- The patient itself is unchanged: the syntax trees of `cert.py` and `cert2.py` are identical to those of 2.0.0, so prompts and answers are the same.
+- Data, profiles (public and held-out), scorer, simulator (cert-2), reference results and leaderboard are identical to 2.0.0.
+- Authorship manifest of release 2.0.1 (SHA-256 of every data, profile — including the held-out splits —, code and authoring-record file, independently timestamped): `3304706364d3a32f9d5ec7b153b703eb7dd85c3a4acd4bb4ba72bd5a85196772`.
+- Authorship manifest of release 2.0.0 (SHA-256 of every data, profile — including the held-out splits —, code and authoring-record file, independently timestamped): `63e225c2c6299cc4b157978d7c0baf999ab9612132726b3b2a9a548c1a4acb2c`.
+
 ## 2.0.0 — 2026-12-23
 Major version: the default simulated patient, the public `dev` split and three field layouts change. Scores obtained with 1.x are not comparable with scores obtained with 2.0.0; report the simulator name with every score.
 
