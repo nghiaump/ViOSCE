@@ -7,7 +7,7 @@ interviews a simulated adult patient (at most 50 questions, one question per tur
 catalog of 2,033 diseases. The primary metric is strict MRR@30; Recall@10 is reported next to it. The patients are simulated from written
 standardized-patient profiles; they are not real patient records. The disease and symptom catalogs and the question bank were validated by qualified physicians. The simulated patient profiles are being sent for physician review.
 
-<p align="center"><img src="https://huggingface.co/datasets/nghiaump/ViOSCE-assets/resolve/main/2.0.1/fig1_overview.png" alt="ViOSCE at a glance: the task shown with the opening of a real dev interview, what the release contains, and strict MRR@30 of every agent on test_seen" width="880"></p>
+<p align="center"><img src="https://huggingface.co/datasets/nghiaump/ViOSCE-assets/resolve/main/2.0.2/fig1_overview.png" alt="ViOSCE at a glance: the task shown with the opening of a real dev interview, what the release contains, and strict MRR@30 of every agent on test_seen" width="880"></p>
 <p align="center"><sub><b>Figure 1.</b> The task, shown with a real <code>dev</code> interview (English gloss in grey); what the release contains; strict MRR@30 on the held-out <code>test_seen</code> patients, 95% CI († asks from the ViOSCE question bank).</sub></p>
 
 This repository holds the code and the published results. The data is on the Hugging Face Hub.
@@ -73,7 +73,7 @@ a budget of 50 questions and temperature 0. 95 % CI: bootstrap over diseases (10
 | doctor | `test_seen` (362) strict MRR@30 | `test_unseen` (198) strict MRR@30 | `test_seen` R@10 (%) | `dev` (1,435) strict MRR@30 | ViOSCE-Lite strict MRR@30 | questions (mean) |
 |---|---|---|---:|---|---|---:|
 | Kit sample doctor (own questions) | 0.307 [0.266, 0.350] | 0.270 [0.203, 0.344] | 46.7 | 0.313 [0.276, 0.351] | 0.256 [0.183, 0.334] | 45.7 |
-| Bank doctor (questions from the bank) | 0.276 [0.236, 0.317] | 0.263 [0.193, 0.339] | 41.4 | — | 0.317 [0.235, 0.402] | 38.8 |
+| Bank doctor (questions from the bank) | 0.276 [0.236, 0.317] | 0.263 [0.193, 0.339] | 41.4 | 0.290 [0.254, 0.327] | 0.290 [0.211, 0.371] | 38.8 |
 | No questions (floor) | 0.104 [0.079, 0.132] | 0.065 [0.032, 0.107] | 20.2 | 0.090 [0.071, 0.110] | 0.056 [0.026, 0.092] | 0.0 |
 
 **Effect of the corrections to the held-out profiles.** The self-consistency corrections of 2.0.0 also cover the held-out splits. The Kit sample doctor was therefore run on both versions of the 560 held-out profiles, with the same
@@ -85,7 +85,7 @@ The uncorrected version is kept by the maintainers, so 1.x results can still be 
 
 *official — the maintainers' run of all seven agents in one batch on release 1.4.0, the validation freeze (disease and symptom catalogs and question bank validated by physicians); it replaces the preview numbers, which are kept in the changelog (1.5.0).*
 
-<p align="center"><img src="https://huggingface.co/datasets/nghiaump/ViOSCE-assets/resolve/main/2.0.1/fig2_results.png" alt="Strict MRR@30 with 95% confidence intervals for every agent on test_seen and test_unseen, and strict recall at k from 1 to 10 on test_seen" width="880"></p>
+<p align="center"><img src="https://huggingface.co/datasets/nghiaump/ViOSCE-assets/resolve/main/2.0.2/fig2_results.png" alt="Strict MRR@30 with 95% confidence intervals for every agent on test_seen and test_unseen, and strict recall at k from 1 to 10 on test_seen" width="880"></p>
 
 | agent | `test_seen` strict MRR@30 [95% CI] | `test_seen` R@10 (%) | `test_unseen` strict MRR@30 [95% CI] | `test_unseen` R@10 (%) | all test (560) strict MRR@30 | `test_seen` macro-system MRR@30 | `test_seen` lenient MRR@30 | `test_unseen` lenient MRR@30 | mean questions | patient fallback (% of turns) |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -116,13 +116,13 @@ Strict MRR@30, paired by profile; 95% CI by bootstrap over gold diseases (10,000
 |---|---|---|
 | GRACE | 0.449 | 0.425 |
 | Kit sample doctor | 0.284 | 0.291 |
-| MediQ-style | 0.176 (n = 300) | — |
+| MediQ-style | 0.289 / 0.254 (n = 300) | — |
 | AgentClinic-style | 0.214 | 0.206 |
 | Strengthened free doctor | 0.232 | 0.195 |
 | Bank doctor (LLM + question bank) | 0.200 | 0.201 |
 | No questions (floor) | 0.089 | 0.053 |
 
-MediQ-style was run on a pre-registered hash-stratified subset of `dev`; every other agent covers all 1,152 `dev` profiles of that release. In `leaderboard/dev_per_case.jsonl` (per-profile `dev` scores, used by `viosce compare`), the rows with `simulator_version` r10L-2 come from this run; the cert-2 rows are the reference runs above.
+MediQ-style was run on a pre-registered hash-stratified subset of `dev`; every other agent covers all 1,152 `dev` profiles of that release. The MediQ-style cell gives two later runs of the same code on the same 300 profiles; they replace the value printed up to 2.0.1 (0.176), because in that run 172 of the 300 interviews ended early on failed model calls. The test numbers are not affected (failed calls ended 3 of 560 interviews). In `leaderboard/dev_per_case.jsonl` (per-profile `dev` scores, used by `viosce compare`), the rows with `simulator_version` r10L-2 come from this run (MediQ-style: from the first of its two later runs); the cert-2 rows are the reference runs above.
 
 **Checks on GRACE's lead.** GRACE is the author's own method and asks from the ViOSCE question bank, which the profiles were written against. Its lead was therefore checked four ways (strict MRR@30; on the held-out splits, aggregate numbers only):
 - *The bank without GRACE's reasoning.* The Bank doctor asks from the same bank with the same LLM. It scored within or below the range of the four other question-asking baselines (0.194 against 0.216–0.277 on `test_seen`, 0.213 against 0.212–0.278 on `test_unseen`), so asking from the bank did not by itself raise the score; GRACE leads it by +0.27 and +0.24.
@@ -153,7 +153,7 @@ patient fallback rates and the known simulator limitations are in the [dataset c
   title  = {ViOSCE: Vietnamese Outpatient Simulated Clinical Encounters, a Benchmark for Interactive History-Taking and Diagnosis},
   author = {Nguyen, Dai-Nghia},
   year   = {2026},
-  note   = {Version 2.0.1},
+  note   = {Version 2.0.2},
   doi    = {10.5281/zenodo.24672205},
   url    = {https://huggingface.co/datasets/nghiaump/ViOSCE}
 }

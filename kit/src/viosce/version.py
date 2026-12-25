@@ -1,9 +1,9 @@
 """Three separate versions (dataset · patient simulator · kit). Changing a patient prompt, the routing code, the simulator data tables or the patient
 model is a new SIMULATOR_VERSION; results obtained with different simulator versions are not comparable."""
 
-KIT_VERSION = "2.0.1"
+KIT_VERSION = "2.0.2"
 SIMULATOR_VERSION = "cert-2"
-DATASET_VERSION = "2.0.1"
+DATASET_VERSION = "2.0.2"
 DATASET_REPO = "nghiaump/ViOSCE"
 
 # sha256 of the dataset files the kit reads. A mismatch is reported by `viosce check`; runs on a different snapshot are marked "custom".

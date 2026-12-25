@@ -414,9 +414,13 @@
    "dev": {
     "n": 300,
     "subset": "hash-stratified subset of dev (pre-registered)",
-    "strict_mrr30": 0.176,
-    "strict_recall10": 0.32,
-    "lenient_mrr30": 0.2312
+    "strict_mrr30": 0.2891,
+    "strict_recall10": 0.4367,
+    "lenient_mrr30": 0.363,
+    "strict_mrr30_runs": [
+     0.2891,
+     0.2538
+    ]
    },
    "lite": null,
    "patient_fallback_rate": {

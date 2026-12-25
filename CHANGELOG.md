@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0.2 — 2026-12-25
+Patch: one development reference value corrected and one added. The leaderboard, data, profiles, scorer, simulator and kit behaviour are unchanged; scores obtained with 2.0.0 and 2.0.1 stay valid.
+
+- Corrected: the `dev` reference of MediQ-style (300 profiles, not part of the leaderboard) was 0.176 strict MRR@30. In that run 172 of the 300 interviews had ended early because calls to the model server failed. Two complete runs of the same code on the same profiles give 0.289 and 0.254 (2 and 4 interviews ended by failed calls). `leaderboard/dev_per_case.jsonl` now holds the first of these two runs, so `viosce compare` against MediQ-style changes.
+- Checked: the test runs of the leaderboard are not affected (MediQ-style: failed calls ended 3 of 560 interviews).
+- Added: the Bank doctor on the full `dev` split with the default patient (1,435 profiles, strict MRR@30 0.290 [0.254, 0.327]; before, only ViOSCE-Lite). It is 0.023 [0.003, 0.042] below the Kit sample doctor. Its per-profile scores are in `leaderboard/dev_per_case.jsonl`, so `viosce compare` can use all 1,435 profiles.
+- Clarified: ViOSCE-Lite does not always keep the `dev` order of close agents. Two Lite runs put the Bank doctor above the Kit sample doctor. Use Lite to iterate, and full `dev` to compare agents.
+- Authorship manifest of release 2.0.2 (SHA-256 of every data, profile — including the held-out splits —, code and authoring-record file, independently timestamped): `7db41ca4084ee0290ceaf269cf3c25f42e14495a9860a30063a6ab07ee531f37`.
+- Authorship manifest of release 2.0.0 (SHA-256 of every data, profile — including the held-out splits —, code and authoring-record file, independently timestamped): `63e225c2c6299cc4b157978d7c0baf999ab9612132726b3b2a9a548c1a4acb2c`.
+
 ## 2.0.1 — 2026-12-23
 Patch: the kit runs on Python 3.10 and 3.11 again. Scores obtained with 2.0.0 stay valid and can be compared with scores obtained with 2.0.1.
 

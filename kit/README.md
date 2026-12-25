@@ -14,9 +14,9 @@ Code: Apache-2.0 (`LICENSE`). Data: CC BY 4.0 with an ICD-11 exception (`DATA_LI
 
 | version | value |
 |---|---|
-| kit | 2.0.1 |
+| kit | 2.0.2 |
 | patient simulator | cert-2 (`--simulator r10L-2` reproduces the 1.x condition; such a run is *custom*) |
-| dataset | 2.0.1 (sha256 of the files the kit reads are pinned in `src/viosce/version.py`) |
+| dataset | 2.0.2 (sha256 of the files the kit reads are pinned in `src/viosce/version.py`) |
 | patient guard | v3, experimental, off by default (§10) |
 
 ## 1. Install
@@ -113,7 +113,7 @@ paired bootstrap over diseases (`--metric strict_rr30 | lenient_rr30 | strict_hi
 
 **ViOSCE-Lite** (dataset ≥ 0.11): `--subset lite` runs the fixed 100-profile Lite subset of `dev` shipped in the snapshot (`profiles/lite_ids.txt`), about one
 fourteenth of a full `dev` run (100 of 1,435 profiles). `viosce score` then prints the Lite score; it is an official *Lite* score when the run is not custom and has no errors, but not a full
-`dev` score. Lite keeps the order of agents whose `dev` difference is resolved (pre-registered check, see the dataset card); use it to iterate, report full `dev`.
+`dev` score. With 100 profiles it separates only large differences (about 0.1 strict MRR@30), and close agents can swap places (see the dataset card). Use it to iterate; compare and report on full `dev`.
 
 The sample doctor (`agents/llm_doctor.py`) asks one Vietnamese question per turn following the standard history-taking frame, stops by itself or at 50
 questions, writes at most 10 diagnosis names, and maps them to catalog ids **without an LLM**: exact match on catalog names / synonyms, then a TF-IDF
