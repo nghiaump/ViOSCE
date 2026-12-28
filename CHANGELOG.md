@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.3 — 2026-12-28
+Patch: documentation only. Two statements on the dataset card are corrected. Data, profiles, scorer, simulator, kit behaviour, reference scores and leaderboard are unchanged; scores obtained with 2.0.0 to 2.0.2 stay valid.
+
+- Corrected: release 2.0.2 reported the Bank doctor 0.023 strict MRR@30 below the Kit sample doctor on full `dev`, from one run of each. With a second run of each agent the difference is 0.010 (97.5 % interval -0.028 to +0.009), so no difference is established.
+- Corrected: the card said that two runs of one agent differ by less than 0.013 strict MRR@30 on full `dev`. That value was estimated from ViOSCE-Lite and is too low: two unchanged runs of the Bank doctor differed by 0.018. The card now gives a rough limit of 0.03 between single runs and 0.02 between means of two runs.
+- Advice: run each agent at least twice before reporting a small difference.
+- Authorship manifest of release 2.0.3 (SHA-256 of every data, profile — including the held-out splits —, code and authoring-record file, independently timestamped): `a8ae76f54a5af34f925d4b54f9b5f62e3bf08f72713086b2d241d11b27018ee3`.
+- Authorship manifest of release 2.0.0 (SHA-256 of every data, profile — including the held-out splits —, code and authoring-record file, independently timestamped): `63e225c2c6299cc4b157978d7c0baf999ab9612132726b3b2a9a548c1a4acb2c`.
+
 ## 2.0.2 — 2026-12-25
 Patch: one development reference value corrected and one added. The leaderboard, data, profiles, scorer, simulator and kit behaviour are unchanged; scores obtained with 2.0.0 and 2.0.1 stay valid.
 
